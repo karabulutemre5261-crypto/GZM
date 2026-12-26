@@ -1,0 +1,1990 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#020617" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="OdakPlan" />
+  <title>OdakPlan - Kişisel Gelişim ve Planlama Asistanı</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    :root {
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --primary-soft: rgba(99, 102, 241, 0.14);
+      /* Özel Ekran (Arka Plan) & Kutu/Kart Renk Değişkenleri */
+      --custom-bg: #020617;
+      --custom-card: #0f172a;
+      --custom-bg-text: #f8fafc;
+      --custom-bg-muted: #94a3b8;
+      --custom-card-text: #f8fafc;
+      --custom-card-muted: #94a3b8;
+      --custom-border: rgba(148, 163, 184, 0.22);
+      --custom-input-bg: rgba(15, 23, 42, 0.55);
+    }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: var(--custom-bg) !important;
+      color: var(--custom-bg-text) !important;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Tüm Kartlar, Paneller, Menü, Üst Bar ve Modallar İçin Gerçek Zamanlı Renk */
+    .surface-card,
+    #nav-drawer,
+    #auth-screen > div,
+    #confirm-modal > div,
+    #task-timer-card,
+    header {
+      background-color: var(--custom-card) !important;
+      color: var(--custom-card-text) !important;
+      border-color: var(--custom-border) !important;
+      transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+    }
+    .surface-card p,
+    .surface-card span,
+    .surface-card label,
+    .surface-card h3,
+    .surface-card h4,
+    .surface-card li {
+      color: inherit;
+    }
+    .surface-muted {
+      color: var(--custom-card-muted) !important;
+    }
+    .surface-input {
+      background-color: var(--custom-input-bg) !important;
+      color: var(--custom-card-text) !important;
+      border-color: var(--custom-border) !important;
+    }
+    /* Titreşim desteklemeyen masaüstü cihazlar için görsel sallanma efekti */
+    @keyframes visualShake {
+      0%, 100% { transform: translateX(0); }
+      15% { transform: translateX(-8px) rotate(-1deg); }
+      30% { transform: translateX(8px) rotate(1deg); }
+      45% { transform: translateX(-6px) rotate(-0.5deg); }
+      60% { transform: translateX(6px) rotate(0.5deg); }
+      75% { transform: translateX(-3px); }
+      90% { transform: translateX(3px); }
+    }
+    .animate-visual-shake {
+      animation: visualShake 0.6s ease-in-out 2;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.35);
+      border-radius: 9999px;
+    }
+    .needle-transition {
+      transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    /* Tema Rengi Yardımcı Sınıfları */
+    .btn-accent {
+      background-color: var(--primary) !important;
+      color: #ffffff !important;
+    }
+    .btn-accent:hover {
+      background-color: var(--primary-hover) !important;
+    }
+    .text-accent {
+      color: var(--primary) !important;
+    }
+    .bg-accent-soft {
+      background-color: var(--primary-soft) !important;
+    }
+    .border-accent {
+      border-color: var(--primary) !important;
+    }
+    .ring-accent:focus {
+      outline: none;
+      box-shadow: 0 0 0 2px var(--primary-soft), 0 0 0 1px var(--primary);
+    }
+    .timer-ring-progress {
+      transition: stroke-dashoffset 0.35s linear, stroke 0.25s ease;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+
+  <!-- Toast Bildirimleri -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-[60] flex flex-col gap-2 max-w-sm w-full px-4 pointer-events-none"></div>
+
+  <!-- Özel Onay Penceresi -->
+  <div id="confirm-modal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-sm w-full p-6 shadow-2xl">
+      <h3 id="confirm-title" class="text-lg font-bold text-slate-900 dark:text-white mb-2">Emin misiniz?</h3>
+      <p id="confirm-message" class="text-sm text-slate-600 dark:text-slate-400 mb-6"></p>
+      <div class="flex justify-end gap-3">
+        <button id="confirm-cancel" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">İptal</button>
+        <button id="confirm-ok" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 text-white hover:bg-rose-700 transition">Onayla</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== GİRİŞ / KAYIT EKRANI (AUTH VIEW) ==================== -->
+  <div id="auth-screen" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-50 dark:bg-slate-950 p-4 overflow-y-auto">
+    <div class="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl">
+      <div class="flex flex-col items-center text-center mb-6">
+        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-500 to-emerald-500 flex items-center justify-center text-white shadow-lg shadow-indigo-500/25 mb-3">
+          <i data-lucide="compass" class="w-7 h-7"></i>
+        </div>
+        <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">OdakPlan</h1>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Kişisel Gelişim, Günlük Planlama ve Enstrüman Asistanı</p>
+      </div>
+
+      <!-- Auth Tabs -->
+      <div class="grid grid-cols-2 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 mb-5">
+        <button id="auth-tab-login" type="button" class="py-2 rounded-lg text-sm font-semibold bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm transition">Giriş Yap</button>
+        <button id="auth-tab-signup" type="button" class="py-2 rounded-lg text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">Kayıt Ol</button>
+      </div>
+
+      <form id="auth-form" class="space-y-4">
+        <div id="auth-name-wrap" class="hidden">
+          <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">Ad / Kullanıcı Adı</label>
+          <input id="auth-name" type="text" placeholder="Örn: Ahmet" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">E-posta Adresi</label>
+          <input id="auth-email" type="email" required placeholder="ornek@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400">Şifre</label>
+            <button id="auth-forgot-btn" type="button" class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Şifremi Unuttum</button>
+          </div>
+          <input id="auth-password" type="password" required minlength="6" placeholder="En az 6 karakter" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+
+        <label class="flex items-center gap-2.5 cursor-pointer select-none pt-0.5">
+          <input id="auth-remember-me" type="checkbox" checked class="w-4 h-4 rounded accent-indigo-600 cursor-pointer" />
+          <span class="text-xs font-medium text-slate-600 dark:text-slate-300">Beni Hatırla <span class="text-[11px] text-slate-400">(30 gün boyunca tekrar giriş istemez)</span></span>
+        </label>
+
+        <p id="auth-error" class="hidden text-xs font-medium text-rose-500 bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/20 rounded-xl px-3 py-2"></p>
+
+        <button id="auth-submit-btn" type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-emerald-600 hover:from-indigo-500 hover:to-emerald-500 text-white text-sm font-bold shadow-lg shadow-indigo-500/20 transition flex items-center justify-center gap-2">
+          <span>Giriş Yap</span>
+        </button>
+      </form>
+
+      <div class="relative my-5">
+        <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-slate-200 dark:border-slate-800"></div></div>
+        <div class="relative flex justify-center text-[11px]"><span class="bg-white dark:bg-slate-900 px-3 text-slate-400">veya</span></div>
+      </div>
+
+      <button id="offline-preview-btn" type="button" class="w-full py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition flex items-center justify-center gap-2">
+        <i data-lucide="eye" class="w-4 h-4"></i>
+        <span>Çevrimdışı Önizleme (Yerel Mod)</span>
+      </button>
+
+      <p class="text-[11px] text-center text-slate-400 mt-5 leading-relaxed">
+        Verileriniz Firebase Authentication &amp; Cloud Firestore üzerinde kullanıcıya özel izole kurallarla korunur.
+      </p>
+    </div>
+  </div>
+
+  <!-- ==================== ANA UYGULAMA (APP SHELL) ==================== -->
+  <div id="app-shell" class="hidden flex-col min-h-screen">
+
+    <!-- Drawer Backdrop -->
+    <div id="drawer-backdrop" class="fixed inset-0 z-40 bg-slate-950/50 backdrop-blur-xs hidden transition-opacity"></div>
+
+    <!-- Sol Üst Açılır Menü (Hamburger Drawer) -->
+    <aside id="nav-drawer" class="fixed top-0 left-0 bottom-0 z-50 w-72 max-w-[85vw] bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 shadow-2xl transform -translate-x-full transition-transform duration-300 flex flex-col">
+      <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-emerald-500 flex items-center justify-center text-white shadow-lg shadow-indigo-500/20">
+            <i data-lucide="compass" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h1 class="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white leading-none">OdakPlan</h1>
+            <span class="text-xs text-slate-500 dark:text-slate-400">Kişisel Gelişim</span>
+          </div>
+        </div>
+        <button id="close-drawer-btn" class="p-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition" aria-label="Menüyü Kapat">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <nav class="flex-1 p-3 space-y-1 overflow-y-auto" id="drawer-nav">
+        <button data-tab="plan" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition">
+          <i data-lucide="calendar-check-2" class="w-5 h-5"></i>
+          <span>Günlük Plan</span>
+        </button>
+        <button data-tab="goals" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition">
+          <i data-lucide="target" class="w-5 h-5"></i>
+          <span>Hedefim</span>
+        </button>
+        <button data-tab="archive" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition">
+          <i data-lucide="archive" class="w-5 h-5"></i>
+          <span>Geçmiş (Arşiv)</span>
+          <span id="archive-badge" class="ml-auto text-xs font-semibold px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300">0</span>
+        </button>
+        <button data-tab="instrument" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition">
+          <i data-lucide="music" class="w-5 h-5"></i>
+          <span>Enstrüman &amp; Akor</span>
+        </button>
+        <button data-tab="settings" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition">
+          <i data-lucide="settings" class="w-5 h-5"></i>
+          <span>Ayarlar</span>
+        </button>
+      </nav>
+
+      <div class="p-4 border-t border-slate-200 dark:border-slate-800 space-y-3">
+        <div class="flex items-center justify-between px-2">
+          <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Görünüm</span>
+          <button id="theme-toggle-btn" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+            <i data-lucide="sun" class="w-3.5 h-3.5 hidden dark:inline"></i>
+            <i data-lucide="moon" class="w-3.5 h-3.5 inline dark:hidden"></i>
+            <span id="theme-label">Açık Tema</span>
+          </button>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800/70 flex items-center gap-3">
+          <div id="drawer-avatar" class="w-9 h-9 rounded-full bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold text-sm shrink-0">Ö</div>
+          <div class="min-w-0 flex-1">
+            <p id="drawer-email" class="text-xs font-semibold text-slate-900 dark:text-white truncate">Yerel Mod</p>
+            <p id="drawer-mode-badge" class="text-[11px] text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Çevrimdışı Önizleme
+            </p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Üst Başlık Çubuğu -->
+    <header class="sticky top-0 z-30 bg-white/80 dark:bg-slate-950/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+      <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <button id="open-drawer-btn" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 transition" aria-label="Menüyü Aç">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold text-lg tracking-tight text-slate-900 dark:text-white">OdakPlan</span>
+            <span class="text-slate-300 dark:text-slate-700">/</span>
+            <h2 id="current-page-title" class="text-sm sm:text-base font-semibold text-indigo-600 dark:text-indigo-400">Günlük Plan</h2>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="sync-status-badge" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-900 text-xs font-medium text-slate-600 dark:text-slate-300">
+            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <span>Yerel Mod</span>
+          </span>
+        </div>
+      </div>
+      <!-- Her Zaman Görünür Hızlı Sekme Menüsü -->
+      <div class="max-w-6xl mx-auto px-4 pb-2.5 flex items-center gap-1.5 overflow-x-auto" id="top-quick-nav">
+        <button type="button" data-tab="plan" class="top-nav-item shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition">
+          <i data-lucide="calendar-check-2" class="w-3.5 h-3.5"></i>
+          <span>Günlük Plan</span>
+        </button>
+        <button type="button" data-tab="goals" class="top-nav-item shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition">
+          <i data-lucide="target" class="w-3.5 h-3.5"></i>
+          <span>Hedefim</span>
+        </button>
+        <button type="button" data-tab="archive" class="top-nav-item shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition">
+          <i data-lucide="archive" class="w-3.5 h-3.5"></i>
+          <span>Arşiv</span>
+        </button>
+        <button type="button" data-tab="instrument" class="top-nav-item shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition">
+          <i data-lucide="music" class="w-3.5 h-3.5"></i>
+          <span>Enstrüman</span>
+        </button>
+        <button type="button" data-tab="settings" class="top-nav-item shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition">
+          <i data-lucide="settings" class="w-3.5 h-3.5"></i>
+          <span>Ayarlar</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- E-posta Doğrulama Uyarı Bandı -->
+    <div id="verify-banner" class="hidden bg-amber-50 dark:bg-amber-500/10 border-b border-amber-200 dark:border-amber-500/20">
+      <div class="max-w-6xl mx-auto px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-amber-900 dark:text-amber-200">
+        <div class="flex items-center gap-2">
+          <i data-lucide="mail-warning" class="w-4 h-4 shrink-0 text-amber-600 dark:text-amber-400"></i>
+          <span>E-posta adresiniz henüz doğrulanmadı. Güvenlik kuralları gereği bulut kaydı için e-postanızı doğrulamanız gerekir.</span>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="resend-verify-btn" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold transition">Doğrulama Maili Gönder</button>
+          <button id="reload-verify-btn" class="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-amber-300 dark:border-amber-500/30 font-semibold hover:bg-amber-100 dark:hover:bg-slate-800 transition">Durumu Yenile</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ana İçerik Alanı -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 pb-16">
+
+      <!-- ==================== SEKME 1: GÜNLÜK PLAN ==================== -->
+      <section id="tab-plan" class="tab-section space-y-6">
+        <div class="rounded-2xl p-5 sm:p-6 text-white shadow-xl" style="background: linear-gradient(135deg, var(--primary), #10b981);">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h3 class="text-xl sm:text-2xl font-extrabold tracking-tight">Bugünkü Odak Planın</h3>
+              <p class="text-white/85 text-sm mt-1">İsteklerini ve boş zamanlarını ekle; Gemini AI geçmiş arşivini kontrol ederek tekrarsız program hazırlasın.</p>
+            </div>
+            <div class="flex items-center gap-2 text-xs font-semibold bg-white/15 backdrop-blur-sm px-3.5 py-2 rounded-xl self-start">
+              <i data-lucide="shield-check" class="w-4 h-4 text-emerald-200"></i>
+              <span>Tekrar Önleyici Arşiv Aktif</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- YENİ: GÖREV SAYACI (TASK TIMER) -->
+        <div id="task-timer-card" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-5">
+            <div class="flex items-center gap-4">
+              <!-- Dairesel İlerleme Halkası -->
+              <div class="relative w-24 h-24 shrink-0 flex items-center justify-center">
+                <svg viewBox="0 0 100 100" class="w-full h-full -rotate-90">
+                  <circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" stroke-width="7" class="text-slate-200 dark:text-slate-800" />
+                  <circle id="timer-progress-ring" cx="50" cy="50" r="42" fill="none" stroke="var(--primary)" stroke-width="7" stroke-linecap="round" stroke-dasharray="263.89" stroke-dashoffset="0" class="timer-ring-progress" />
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center">
+                  <span id="timer-display" class="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white tabular-nums">40:00</span>
+                  <span id="timer-state-label" class="text-[10px] font-semibold text-slate-400">Hazır</span>
+                </div>
+              </div>
+
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 mb-1">
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-accent-soft text-accent">GÖREV SAYACI</span>
+                  <span class="text-[11px] text-slate-400">Bitişte ses + bildirim</span>
+                </div>
+                <h4 id="timer-active-title" class="font-bold text-slate-900 dark:text-white text-base truncate">Kitap Okuma</h4>
+                <div class="flex flex-wrap items-center gap-2 mt-2">
+                  <input id="timer-task-input" type="text" value="Kitap Okuma" placeholder="Görev adı (ör: Kitap Okuma)" class="w-40 sm:w-48 px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                  <div class="flex items-center gap-1">
+                    <input id="timer-minutes-input" type="number" min="1" max="300" value="40" class="w-16 px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs font-semibold text-center focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                    <span class="text-xs text-slate-500">dk</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Sayaç Kontrolleri -->
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="timer-start-btn" type="button" class="btn-accent px-4 py-2.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
+                <i data-lucide="play" class="w-4 h-4"></i>
+                <span>Başlat</span>
+              </button>
+              <button id="timer-pause-btn" type="button" class="hidden px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition flex items-center gap-1.5">
+                <i data-lucide="pause" class="w-4 h-4"></i>
+                <span>Duraklat</span>
+              </button>
+              <button id="timer-reset-btn" type="button" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition flex items-center gap-1.5">
+                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                <span>Sıfırla</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Hızlı Süre Seçenekleri -->
+          <div class="flex flex-wrap items-center gap-1.5 mt-4 pt-3 border-t border-slate-100 dark:border-slate-800">
+            <span class="text-[11px] font-medium text-slate-400 mr-1">Hızlı başlat:</span>
+            <button type="button" data-quick-timer="YDS Kelime|15" class="quick-timer-btn text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-accent-soft hover:text-accent transition">15 dk YDS</button>
+            <button type="button" data-quick-timer="Calisthenics|25" class="quick-timer-btn text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-accent-soft hover:text-accent transition">25 dk Spor</button>
+            <button type="button" data-quick-timer="Kitap Okuma|40" class="quick-timer-btn text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-accent-soft hover:text-accent transition">40 dk Kitap Okuma</button>
+            <button type="button" data-quick-timer="Bağlama Çalışması|30" class="quick-timer-btn text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-accent-soft hover:text-accent transition">30 dk Bağlama</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Yapılacaklar -->
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex flex-col">
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-indigo-100 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+                  <i data-lucide="list-todo" class="w-4 h-4"></i>
+                </div>
+                <h4 class="font-bold text-slate-900 dark:text-white">Bugün Yapmak İstediklerim</h4>
+              </div>
+              <span class="text-xs font-medium text-slate-500" id="todo-count">0 öğe</span>
+            </div>
+
+            <form id="todo-form" class="flex gap-2 mb-3">
+              <input id="todo-input" type="text" placeholder="Örn: YDS'de sık çıkan 5 kelime..." class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <button type="submit" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition flex items-center gap-1.5 shrink-0">
+                <i data-lucide="plus" class="w-4 h-4"></i> Ekle
+              </button>
+            </form>
+
+            <div class="flex flex-wrap gap-1.5 mb-4">
+              <button type="button" class="quick-todo text-[11px] font-medium px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-100 dark:hover:bg-indigo-500/20 transition">+ YDS 5 Kelime</button>
+              <button type="button" class="quick-todo text-[11px] font-medium px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-100 dark:hover:bg-indigo-500/20 transition">+ ALES Matematik Formülü</button>
+              <button type="button" class="quick-todo text-[11px] font-medium px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-100 dark:hover:bg-indigo-500/20 transition">+ Calisthenics Karın</button>
+              <button type="button" class="quick-todo text-[11px] font-medium px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-100 dark:hover:bg-indigo-500/20 transition">+ Bağlama Egzersizi</button>
+              <button type="button" class="quick-todo text-[11px] font-medium px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-100 dark:hover:bg-indigo-500/20 transition">+ Gitar Akor Çalışması</button>
+              <button type="button" class="quick-todo text-[11px] font-medium px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-100 dark:hover:bg-indigo-500/20 transition">+ Kitap Okuma</button>
+            </div>
+
+            <ul id="todo-list" class="space-y-2 flex-1 max-h-56 overflow-y-auto pr-1"></ul>
+          </div>
+
+          <!-- Boş Zaman Aralıkları -->
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex flex-col">
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-emerald-100 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                  <i data-lucide="clock" class="w-4 h-4"></i>
+                </div>
+                <h4 class="font-bold text-slate-900 dark:text-white">Boş Zaman Aralıklarım</h4>
+              </div>
+              <span class="text-xs font-medium text-slate-500" id="slot-count">0 dilim</span>
+            </div>
+
+            <form id="slot-form" class="flex gap-2 mb-3">
+              <input id="slot-input" type="text" placeholder="Örn: 13:00 - 13:30" class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <button type="submit" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition flex items-center gap-1.5 shrink-0">
+                <i data-lucide="plus" class="w-4 h-4"></i> Ekle
+              </button>
+            </form>
+
+            <div class="flex flex-wrap gap-1.5 mb-4">
+              <button type="button" class="quick-slot text-[11px] font-medium px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 transition">+ 13:00 - 13:30</button>
+              <button type="button" class="quick-slot text-[11px] font-medium px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 transition">+ 16:30 - 17:00</button>
+              <button type="button" class="quick-slot text-[11px] font-medium px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 transition">+ 19:00 - 19:45</button>
+            </div>
+
+            <ul id="slot-list" class="space-y-2 flex-1 max-h-56 overflow-y-auto pr-1"></ul>
+          </div>
+        </div>
+
+        <div class="flex justify-center">
+          <button id="generate-plan-btn" class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-gradient-to-r from-indigo-600 to-emerald-600 hover:from-indigo-500 hover:to-emerald-500 text-white font-bold text-sm sm:text-base shadow-lg shadow-indigo-500/25 transition flex items-center justify-center gap-2.5 active:scale-[0.98]">
+            <i data-lucide="sparkles" class="w-5 h-5"></i>
+            <span>Günlük Programı Oluştur</span>
+          </button>
+        </div>
+
+        <!-- Yükleniyor -->
+        <div id="plan-loading" class="hidden rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-8 text-center">
+          <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-indigo-100 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 mb-3">
+            <i data-lucide="loader-2" class="w-6 h-6 animate-spin"></i>
+          </div>
+          <h4 class="font-bold text-slate-900 dark:text-white">Programın Hazırlanıyor...</h4>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Arşivindeki kayıtlar kontrol ediliyor ve yeni içerikler üretiliyor.</p>
+        </div>
+
+        <!-- Çıktı Kartları -->
+        <div id="plan-output" class="hidden space-y-8">
+          <div>
+            <div class="flex items-center gap-2.5 mb-4">
+              <div class="w-8 h-8 rounded-lg bg-indigo-100 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+                <i data-lucide="monitor-smartphone" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <h3 class="text-lg font-bold text-slate-900 dark:text-white">Ekran Başı (Pasif / Okuma)</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">YDS kelime/gramer ve ALES formül/tüyo kartları</p>
+              </div>
+            </div>
+            <div id="passive-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+          </div>
+
+          <div>
+            <div class="flex items-center gap-2.5 mb-4">
+              <div class="w-8 h-8 rounded-lg bg-emerald-100 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                <i data-lucide="activity" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <h3 class="text-lg font-bold text-slate-900 dark:text-white">Uygulamalı (Aktif / Eylem)</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Boş zaman aralıklarına yerleştirilmiş adım adım görevler</p>
+              </div>
+            </div>
+            <div id="active-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SEKME 2: HEDEFİM ==================== -->
+      <section id="tab-goals" class="tab-section hidden space-y-6">
+        <div>
+          <h3 class="text-xl font-bold text-slate-900 dark:text-white">Hedefim</h3>
+          <p class="text-sm text-slate-500 dark:text-slate-400">5 ana alandaki seviyeni ve kişisel hedef notlarını belirle. Değişiklikler buluta kaydedilir.</p>
+        </div>
+        <div id="goals-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- ==================== SEKME 3: GEÇMİŞ (ARŞİV) ==================== -->
+      <section id="tab-archive" class="tab-section hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h3 class="text-xl font-bold text-slate-900 dark:text-white">Geçmiş (Arşiv)</h3>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Kaydedilen içerikler tekrar edebilmen ve sistemin aynı bilgiyi tekrar vermemesi için saklanır.</p>
+          </div>
+          <div class="relative w-full sm:w-72">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input id="archive-search" type="text" placeholder="Arşivde ara..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+
+        <div id="archive-filters" class="flex flex-wrap gap-2"></div>
+        <div id="archive-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </section>
+
+      <!-- ==================== SEKME 4: ENSTRÜMAN & AKOR ==================== -->
+      <section id="tab-instrument" class="tab-section hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h3 class="text-xl font-bold text-slate-900 dark:text-white">Enstrüman &amp; Akor</h3>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Yapay zeka içermez. Tamamen sabit ve doğrulanmış frekans verileri ve SVG akor şemaları.</p>
+          </div>
+          <select id="tuning-mode-select" class="px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="baglama_bozuk">Bağlama - Bozuk Düzen (Kara Düzen): La, Re, Sol</option>
+            <option value="baglama_baglama">Bağlama - Bağlama Düzeni: La, Re, Mi</option>
+            <option value="guitar_std">Gitar - Standart Düzen: E2, A2, D3, G3, B3, E4</option>
+          </select>
+        </div>
+
+        <!-- Gerçek Zamanlı Tuner -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-indigo-100 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+                <i data-lucide="mic" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h4 class="font-bold text-slate-900 dark:text-white">Gerçek Zamanlı Akort Cihazı (Tuner)</h4>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Mikrofon sadece açıkken anlık frekans ölçer, ses kaydı tutulmaz.</p>
+              </div>
+            </div>
+            <button id="tuner-toggle-btn" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition flex items-center justify-center gap-2">
+              <i data-lucide="mic" class="w-4 h-4"></i>
+              <span>Mikrofonu Başlat</span>
+            </button>
+          </div>
+
+          <div class="flex flex-col items-center justify-center py-4">
+            <div class="relative w-72 h-36 overflow-hidden">
+              <svg viewBox="0 0 200 100" class="w-full h-full">
+                <path d="M 15 95 A 85 85 0 0 1 185 95" fill="none" stroke="currentColor" stroke-width="10" class="text-slate-200 dark:text-slate-800" stroke-linecap="round" />
+                <path d="M 85 11.5 A 85 85 0 0 1 115 11.5" fill="none" stroke="#10b981" stroke-width="10" stroke-linecap="round" />
+              </svg>
+              <div id="tuner-needle" class="needle-transition absolute bottom-1 left-1/2 w-1 h-24 bg-indigo-600 dark:bg-indigo-400 rounded-full origin-bottom -translate-x-1/2" style="transform: translateX(-50%) rotate(0deg);"></div>
+              <div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-slate-800 dark:bg-white border-2 border-indigo-500"></div>
+            </div>
+
+            <div class="flex items-center justify-between w-72 text-[11px] font-semibold text-slate-400 mt-1 px-2">
+              <span>PES (b)</span>
+              <span class="text-emerald-500">AKORT TAM</span>
+              <span>TİZ (#)</span>
+            </div>
+
+            <div class="text-center mt-4">
+              <div id="tuner-note" class="text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white">--</div>
+              <div class="flex items-center justify-center gap-3 mt-1 text-sm text-slate-500 dark:text-slate-400">
+                <span id="tuner-freq">0.00 Hz</span>
+                <span>•</span>
+                <span id="tuner-status" class="font-semibold">Bekleniyor</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-6 pt-5 border-t border-slate-200 dark:border-slate-800">
+            <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-3">Referans Sesi Çal (Tıklayın):</p>
+            <div id="reference-strings-container" class="flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+
+        <!-- SVG Akor Şemaları -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm">
+          <div class="mb-5">
+            <h4 id="chord-section-title" class="font-bold text-slate-900 dark:text-white">Akor ve Karar Pozisyonları</h4>
+            <p class="text-xs text-slate-500 dark:text-slate-400">SVG perde şemaları (X: Çalınmaz, O: Boş tel, sayılar: Parmak numarası)</p>
+          </div>
+          <div id="chords-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4"></div>
+        </div>
+      </section>
+
+      <!-- ==================== SEKME 5: AYARLAR ==================== -->
+      <section id="tab-settings" class="tab-section hidden space-y-6">
+        <div>
+          <h3 class="text-xl font-bold text-slate-900 dark:text-white">Ayarlar</h3>
+          <p class="text-sm text-slate-500 dark:text-slate-400">Hesap bilgileri, izin testleri ve güvenlik kuralları.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Profil Bilgileri -->
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm space-y-4">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-xl bg-indigo-100 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+                <i data-lucide="user" class="w-5 h-5"></i>
+              </div>
+              <h4 class="font-bold text-slate-900 dark:text-white">Hesap Bilgileri</h4>
+            </div>
+
+            <form id="profile-form" class="space-y-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">Görünen Ad</label>
+                <input id="setting-name" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">E-posta Adresi</label>
+                <input id="setting-email" type="email" readonly class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 text-sm text-slate-500 cursor-not-allowed" />
+              </div>
+              <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs">
+                <span class="font-medium text-slate-600 dark:text-slate-400">Doğrulama Durumu</span>
+                <span id="setting-verify-status" class="font-bold text-amber-500">Yerel Mod</span>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">Adı Kaydet</button>
+                <button id="setting-reset-pass-btn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-sm font-semibold transition">Şifre Sıfırlama Maili</button>
+              </div>
+            </form>
+
+            <div class="pt-4 border-t border-slate-100 dark:border-slate-800">
+              <button id="sign-out-btn" type="button" class="w-full py-2.5 rounded-xl bg-rose-50 dark:bg-rose-500/10 hover:bg-rose-100 dark:hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-sm font-semibold transition flex items-center justify-center gap-2">
+                <i data-lucide="log-out" class="w-4 h-4"></i>
+                <span id="sign-out-label">Çıkış Yap</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- İzin Testleri ve Güvenlik Özeti -->
+          <div class="space-y-6">
+            <!-- YENİ: İKİ AYRI RENK SEÇİMİ (EKRAN & KUTULAR) + VURGU RENGİ + HAZIR TEMALAR -->
+            <div class="surface-card bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm space-y-5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-3">
+                  <div class="w-9 h-9 rounded-xl bg-accent-soft text-accent flex items-center justify-center shrink-0">
+                    <i data-lucide="palette" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <h4 class="font-bold text-slate-900 dark:text-white">Ekran &amp; Kutu Renkleri</h4>
+                    <p class="text-xs surface-muted">Tüm arayüz arka planı ve kartlar anında değişir. Yazı kontrastı otomatik ayarlanır.</p>
+                  </div>
+                </div>
+                <button id="reset-theme-colors-btn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:opacity-80 transition shrink-0">
+                  Varsayılana Dön
+                </button>
+              </div>
+
+              <!-- 3 Bağımsız Renk Seçici -->
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <label class="flex items-center justify-between gap-2 p-3 rounded-xl surface-input border cursor-pointer">
+                  <div class="min-w-0">
+                    <p class="text-xs font-bold truncate">Ekran Rengi</p>
+                    <p id="bg-color-hex" class="text-[11px] surface-muted uppercase">#020617</p>
+                  </div>
+                  <input id="bg-color-picker" type="color" value="#020617" class="w-9 h-9 rounded-lg cursor-pointer border-0 bg-transparent shrink-0" />
+                </label>
+
+                <label class="flex items-center justify-between gap-2 p-3 rounded-xl surface-input border cursor-pointer">
+                  <div class="min-w-0">
+                    <p class="text-xs font-bold truncate">Kutular / Kartlar</p>
+                    <p id="card-color-hex" class="text-[11px] surface-muted uppercase">#0f172a</p>
+                  </div>
+                  <input id="card-color-picker" type="color" value="#0f172a" class="w-9 h-9 rounded-lg cursor-pointer border-0 bg-transparent shrink-0" />
+                </label>
+
+                <label class="flex items-center justify-between gap-2 p-3 rounded-xl surface-input border cursor-pointer">
+                  <div class="min-w-0">
+                    <p class="text-xs font-bold truncate">Vurgu / Buton</p>
+                    <p id="accent-color-hex" class="text-[11px] surface-muted uppercase">#6366f1</p>
+                  </div>
+                  <input id="theme-color-picker" type="color" value="#6366f1" class="w-9 h-9 rounded-lg cursor-pointer border-0 bg-transparent shrink-0" />
+                </label>
+              </div>
+
+              <!-- Hazır Tek-Tık Tema Paletleri -->
+              <div>
+                <p class="text-[11px] font-semibold surface-muted mb-2">Hazır Tema Paletleri:</p>
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" data-preset="gece" class="theme-preset-btn flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:opacity-90 transition">
+                    <span class="w-3.5 h-3.5 rounded-full bg-[#020617] border border-slate-400"></span> Gece Mavisi
+                  </button>
+                  <button type="button" data-preset="kirmizi" class="theme-preset-btn flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:opacity-90 transition">
+                    <span class="w-3.5 h-3.5 rounded-full bg-[#b91c1c] border border-red-300"></span> Tam Kırmızı
+                  </button>
+                  <button type="button" data-preset="zumrut" class="theme-preset-btn flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:opacity-90 transition">
+                    <span class="w-3.5 h-3.5 rounded-full bg-[#064e3b] border border-emerald-300"></span> Zümrüt Yeşil
+                  </button>
+                  <button type="button" data-preset="kehribar" class="theme-preset-btn flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:opacity-90 transition">
+                    <span class="w-3.5 h-3.5 rounded-full bg-[#78350f] border border-amber-300"></span> Kehribar
+                  </button>
+                  <button type="button" data-preset="acik" class="theme-preset-btn flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:opacity-90 transition">
+                    <span class="w-3.5 h-3.5 rounded-full bg-[#f1f5f9] border border-slate-400"></span> Açık Sade
+                  </button>
+                  <button type="button" data-preset="mor" class="theme-preset-btn flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:opacity-90 transition">
+                    <span class="w-3.5 h-3.5 rounded-full bg-[#4c1d95] border border-violet-300"></span> Mor
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- YENİ: SAYAÇ BİTİŞ UYARISI (SES / TİTREŞİM / BİLDİRİM - TÜM KOMBİNASYONLAR) -->
+            <div class="surface-card bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm space-y-4">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-3">
+                  <div class="w-9 h-9 rounded-xl bg-accent-soft text-accent flex items-center justify-center shrink-0">
+                    <i data-lucide="alarm-clock" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <h4 class="font-bold">Sayaç Bitiş Uyarısı</h4>
+                    <p class="text-xs surface-muted">Süre dolduğunda hangi uyarıların çalışacağını seç.</p>
+                  </div>
+                </div>
+                <span id="alert-combo-badge" class="px-2.5 py-1 rounded-lg bg-accent-soft text-accent text-[11px] font-bold whitespace-nowrap">Ses + Titreşim + Bildirim</span>
+              </div>
+
+              <div class="space-y-2.5">
+                <div class="flex items-center justify-between p-3 rounded-xl surface-input border">
+                  <div class="flex items-center gap-2.5">
+                    <i data-lucide="volume-2" class="w-4 h-4 text-accent"></i>
+                    <span class="text-sm font-semibold">Sesli Uyarı (Melodi)</span>
+                  </div>
+                  <label class="relative inline-flex items-center cursor-pointer">
+                    <input id="alert-sound-toggle" type="checkbox" checked class="sr-only peer" />
+                    <div class="w-11 h-6 bg-slate-300 dark:bg-slate-700 rounded-full peer peer-checked:bg-emerald-500 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></div>
+                  </label>
+                </div>
+
+                <div class="flex items-center justify-between p-3 rounded-xl surface-input border">
+                  <div class="flex items-center gap-2.5">
+                    <i data-lucide="vibrate" class="w-4 h-4 text-accent"></i>
+                    <span class="text-sm font-semibold">Titreşim</span>
+                  </div>
+                  <label class="relative inline-flex items-center cursor-pointer">
+                    <input id="alert-vibrate-toggle" type="checkbox" checked class="sr-only peer" />
+                    <div class="w-11 h-6 bg-slate-300 dark:bg-slate-700 rounded-full peer peer-checked:bg-emerald-500 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></div>
+                  </label>
+                </div>
+
+                <div class="flex items-center justify-between p-3 rounded-xl surface-input border">
+                  <div class="flex items-center gap-2.5">
+                    <i data-lucide="bell" class="w-4 h-4 text-accent"></i>
+                    <span class="text-sm font-semibold">Bildirim</span>
+                  </div>
+                  <label class="relative inline-flex items-center cursor-pointer">
+                    <input id="alert-notif-toggle" type="checkbox" checked class="sr-only peer" />
+                    <div class="w-11 h-6 bg-slate-300 dark:bg-slate-700 rounded-full peer peer-checked:bg-emerald-500 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></div>
+                  </label>
+                </div>
+              </div>
+
+              <div class="flex justify-end pt-1">
+                <button id="test-timer-alert-btn" type="button" class="btn-accent px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5">
+                  <i data-lucide="play-circle" class="w-4 h-4"></i>
+                  <span>Uyarıyı Test Et</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- YENİ: Bildirim ve Hatırlatma Ayarları -->
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm space-y-4">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-accent-soft text-accent flex items-center justify-center">
+                  <i data-lucide="bell-ring" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <h4 class="font-bold text-slate-900 dark:text-white">Bildirim &amp; Hatırlatma</h4>
+                  <p class="text-xs text-slate-500">Uygulamaya girmediğinde günlük hatırlatma gönderir.</p>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                <div>
+                  <p class="text-sm font-semibold text-slate-900 dark:text-white">Günlük Hatırlatma</p>
+                  <p class="text-xs text-slate-500">Uygulama açılmazsa bildirim gelsin</p>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer">
+                  <input id="reminder-toggle" type="checkbox" checked class="sr-only peer" />
+                  <div class="w-11 h-6 bg-slate-300 dark:bg-slate-700 rounded-full peer peer-checked:bg-emerald-500 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></div>
+                </label>
+              </div>
+
+              <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                <span class="text-sm font-semibold text-slate-900 dark:text-white">Hatırlatma Saati</span>
+                <input id="reminder-time" type="time" value="20:00" class="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-semibold" />
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <span id="notif-perm-status" class="text-xs font-medium text-slate-500">Bildirim izni: Kontrol ediliyor</span>
+                <div class="flex gap-2">
+                  <button id="request-notif-btn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-accent-soft hover:text-accent text-xs font-semibold transition">İzin İste</button>
+                  <button id="test-notif-btn" type="button" class="btn-accent px-3 py-1.5 rounded-lg text-xs font-semibold transition">Test Bildirimi</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm space-y-4">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-emerald-100 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                  <i data-lucide="shield" class="w-5 h-5"></i>
+                </div>
+                <h4 class="font-bold text-slate-900 dark:text-white">Canlı İzin Testleri</h4>
+              </div>
+              <div class="space-y-3">
+                <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                  <div class="flex items-center gap-3">
+                    <i data-lucide="mic" class="w-4 h-4 text-indigo-500"></i>
+                    <div>
+                      <p class="text-sm font-semibold text-slate-900 dark:text-white">Mikrofon</p>
+                      <p id="mic-perm-status" class="text-xs text-slate-500">Test edilmedi</p>
+                    </div>
+                  </div>
+                  <button id="test-mic-btn" class="px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-500/20 text-xs font-semibold transition">Test Et</button>
+                </div>
+                <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                  <div class="flex items-center gap-3">
+                    <i data-lucide="camera" class="w-4 h-4 text-emerald-500"></i>
+                    <div>
+                      <p class="text-sm font-semibold text-slate-900 dark:text-white">Kamera</p>
+                      <p id="cam-perm-status" class="text-xs text-slate-500">Test edilmedi</p>
+                    </div>
+                  </div>
+                  <button id="test-cam-btn" class="px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 text-xs font-semibold transition">Test Et</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm">
+              <div class="flex items-center gap-3 mb-2">
+                <div class="w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                  <i data-lucide="lock" class="w-5 h-5"></i>
+                </div>
+                <h4 class="font-bold text-slate-900 dark:text-white">Firestore Güvenlik Duvarı</h4>
+              </div>
+              <ul class="text-xs text-slate-600 dark:text-slate-400 space-y-2 list-disc list-inside leading-relaxed">
+                <li><strong>Kullanıcı İzolasyonu:</strong> Herkes yalnızca kendi <code>users/{uid}</code> klasöründeki verileri okuyup yazabilir.</li>
+                <li><strong>Beyaz Liste (Whitelist):</strong> Sadece Firestore kurallarında tanımladığınız onaylı e-posta adresleri erişebilir.</li>
+                <li><strong>Anlık Cihaz Erişimi:</strong> Mikrofon ve kamera testten veya akorttan sonra otomatik olarak kapatılır; hiçbir ses veya görüntü kaydedilmez.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Firebase v10 Modular SDK & App Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      sendEmailVerification,
+      sendPasswordResetEmail,
+      signOut,
+      onAuthStateChanged,
+      updateProfile,
+      setPersistence,
+      browserLocalPersistence,
+      browserSessionPersistence
+    } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      addDoc,
+      deleteDoc,
+      collection,
+      getDocs
+    } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+    // =========================================================================
+    // 10. YENİ: EKRAN/KUTU RENKLERİ (KONTRASTLI), UYARI KOMBİNASYONU & SAYAÇ
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyDxMEYGHqQu5sa3eUJ-dcaWnZGbk8Aj4z8",
+      authDomain: "gzm0-85ac6.firebaseapp.com",
+      projectId: "gzm0-85ac6",
+      storageBucket: "gzm0-85ac6.firebasestorage.app",
+      messagingSenderId: "861658772568",
+      appId: "1:861658772568:web:46421286cafe372d04062d",
+      measurementId: "G-YQRN5T4T6C"
+    };
+
+    let currentUser = null;
+    let isOfflineMode = true;
+    let auth = null;
+    let db = null;
+    let authMode = 'login';
+
+    // İkonları güvenli şekilde yeniden çizen yardımcı fonksiyon
+    function refreshIcons() {
+      try {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      } catch (e) {
+        console.warn('İkonlar yüklenemedi:', e);
+      }
+    }
+
+    // Ekranın sağ alt köşesinde bildirim balonu (Toast) gösteren yardımcı fonksiyon
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const colors = {
+        success: 'bg-emerald-600 text-white border-emerald-500',
+        error: 'bg-rose-600 text-white border-rose-500',
+        info: 'bg-slate-900 text-white border-slate-700'
+      };
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-lg text-xs font-semibold transition-all duration-300 ${colors[type] || colors.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    try {
+      const fbApp = initializeApp(firebaseConfig);
+      auth = getAuth(fbApp);
+      db = getFirestore(fbApp);
+    } catch (e) {
+      console.warn('Firebase başlatılamadı, yerel mod aktif:', e);
+    }
+
+    // Uygulama Durumu (State)
+    let todos = JSON.parse(localStorage.getItem('odakplan_todos') || '["YDS 5 Kelime", "Calisthenics Karın"]');
+    let slots = JSON.parse(localStorage.getItem('odakplan_slots') || '["13:00 - 13:30", "19:00 - 19:45"]');
+    let archiveItems = JSON.parse(localStorage.getItem('odakplan_archive') || '[]');
+    let goalsData = JSON.parse(localStorage.getItem('odakplan_goals') || JSON.stringify([
+      { id: 'yds', title: 'YDS Kelime & Gramer', level: 'Orta', note: 'Günde 5 yeni kelime ve 1 gramer kuralı' },
+      { id: 'ales', title: 'ALES Formül & Taktik', level: 'Temel', note: 'Hızlı matematik ve sözel mantık' },
+      { id: 'spor', title: 'Spor (Calisthenics)', level: 'Orta', note: 'Karın, göğüs, bacak ve sırt dengeli program' },
+      { id: 'kitap', title: 'Kitap Okuma', level: 'Orta', note: 'Günlük kesintisiz 40 dakika okuma' },
+      { id: 'sanat', title: 'Bağlama & Gitar', level: 'Temel', note: 'Bozuk düzen karar sesleri ve akor geçişleri' }
+    ]));
+
+    function saveLocalState() {
+      try {
+        localStorage.setItem('odakplan_todos', JSON.stringify(todos));
+        localStorage.setItem('odakplan_slots', JSON.stringify(slots));
+        localStorage.setItem('odakplan_archive', JSON.stringify(archiveItems));
+        localStorage.setItem('odakplan_goals', JSON.stringify(goalsData));
+      } catch {}
+    }
+
+    // =========================================================================
+    // AUTH EKRANI & UYGULAMA GİRİŞİ
+    // =========================================================================
+    const authScreen = document.getElementById('auth-screen');
+    const appShell = document.getElementById('app-shell');
+    const authTabLogin = document.getElementById('auth-tab-login');
+    const authTabSignup = document.getElementById('auth-tab-signup');
+    const authNameWrap = document.getElementById('auth-name-wrap');
+    const authSubmitBtn = document.getElementById('auth-submit-btn');
+    const authError = document.getElementById('auth-error');
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      authError.classList.add('hidden');
+      if (mode === 'signup') {
+        authTabSignup.className = 'py-2 rounded-lg text-sm font-semibold bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm transition';
+        authTabLogin.className = 'py-2 rounded-lg text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
+        authNameWrap.classList.remove('hidden');
+        authSubmitBtn.querySelector('span').textContent = 'Kayıt Ol';
+      } else {
+        authTabLogin.className = 'py-2 rounded-lg text-sm font-semibold bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm transition';
+        authTabSignup.className = 'py-2 rounded-lg text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
+        authNameWrap.classList.add('hidden');
+        authSubmitBtn.querySelector('span').textContent = 'Giriş Yap';
+      }
+    }
+
+    authTabLogin?.addEventListener('click', () => setAuthMode('login'));
+    authTabSignup?.addEventListener('click', () => setAuthMode('signup'));
+
+    function enterApp(offline = true) {
+      isOfflineMode = offline;
+      authScreen.classList.add('hidden');
+      appShell.classList.remove('hidden');
+      appShell.classList.add('flex');
+
+      const email = currentUser?.email || 'Yerel Mod';
+      const displayName = currentUser?.displayName || localStorage.getItem('odakplan_display_name') || 'Kullanıcı';
+      document.getElementById('drawer-email').textContent = email;
+      document.getElementById('drawer-avatar').textContent = (displayName[0] || 'Ö').toUpperCase();
+      document.getElementById('drawer-mode-badge').innerHTML = offline
+        ? '<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Çevrimdışı Önizleme'
+        : '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Bulut Bağlı';
+      document.getElementById('sync-status-badge').innerHTML = offline
+        ? '<span class="w-2 h-2 rounded-full bg-amber-400"></span><span>Yerel Mod</span>'
+        : '<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>Firebase Bağlı</span>';
+
+      document.getElementById('setting-name').value = displayName;
+      document.getElementById('setting-email').value = email;
+      document.getElementById('setting-verify-status').textContent = offline
+        ? 'Yerel Mod'
+        : (currentUser?.emailVerified ? 'Doğrulandı' : 'Doğrulanmadı');
+
+      const verifyBanner = document.getElementById('verify-banner');
+      if (!offline && currentUser && !currentUser.emailVerified) {
+        verifyBanner.classList.remove('hidden');
+      } else {
+        verifyBanner.classList.add('hidden');
+      }
+
+      switchTab('plan');
+      renderTodos();
+      renderSlots();
+      renderGoals();
+      renderArchive();
+      renderInstrumentUI();
+      refreshIcons();
+    }
+
+    document.getElementById('offline-preview-btn')?.addEventListener('click', () => {
+      currentUser = null;
+      enterApp(true);
+      showToast('Çevrimdışı önizleme açıldı.', 'info');
+    });
+
+    document.getElementById('auth-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!auth) {
+        enterApp(true);
+        return;
+      }
+      authError.classList.add('hidden');
+      const email = document.getElementById('auth-email').value.trim();
+      const password = document.getElementById('auth-password').value;
+      const name = document.getElementById('auth-name').value.trim();
+      const rememberMe = document.getElementById('auth-remember-me')?.checked ?? true;
+      try {
+        await setPersistence(auth, rememberMe ? browserLocalPersistence : browserSessionPersistence);
+        if (rememberMe) {
+          const thirtyDaysMs = 30 * 24 * 60 * 60 * 1000;
+          localStorage.setItem('odakplan_remember_me', '1');
+          localStorage.setItem('odakplan_remember_until', String(Date.now() + thirtyDaysMs));
+        } else {
+          localStorage.setItem('odakplan_remember_me', '0');
+          localStorage.removeItem('odakplan_remember_until');
+        }
+
+        if (authMode === 'signup') {
+          const cred = await createUserWithEmailAndPassword(auth, email, password);
+          if (name) await updateProfile(cred.user, { displayName: name });
+          await sendEmailVerification(cred.user).catch(() => {});
+          showToast('Hesap oluşturuldu! Doğrulama maili gönderildi.', 'success');
+        } else {
+          await signInWithEmailAndPassword(auth, email, password);
+          showToast(rememberMe ? 'Giriş başarılı! (30 gün hatırlanacak)' : 'Giriş başarılı!', 'success');
+        }
+      } catch (err) {
+        authError.textContent = err.message || 'Giriş yapılamadı. Bilgilerinizi kontrol edin.';
+        authError.classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('auth-forgot-btn')?.addEventListener('click', async () => {
+      const email = document.getElementById('auth-email').value.trim();
+      if (!email || !auth) {
+        showToast('Önce e-posta adresinizi yazın.', 'error');
+        return;
+      }
+      try {
+        await sendPasswordResetEmail(auth, email);
+        showToast('Şifre sıfırlama maili gönderildi.', 'success');
+      } catch (err) {
+        showToast('Sıfırlama maili gönderilemedi.', 'error');
+      }
+    });
+
+    if (auth) {
+      onAuthStateChanged(auth, async (user) => {
+        if (user) {
+          const rememberMe = localStorage.getItem('odakplan_remember_me');
+          const rememberUntil = parseInt(localStorage.getItem('odakplan_remember_until') || '0', 10);
+          if (rememberMe === '1' && rememberUntil > 0 && Date.now() > rememberUntil) {
+            await signOut(auth).catch(() => {});
+            localStorage.removeItem('odakplan_remember_until');
+            showToast('30 günlük oturum süreniz doldu. Lütfen tekrar giriş yapın.', 'info');
+            return;
+          }
+          currentUser = user;
+          enterApp(false);
+        }
+      });
+    }
+
+    // =========================================================================
+    // SOL MENÜ (DRAWER) & SEKME GEÇİŞLERİ
+    // =========================================================================
+    const navDrawer = document.getElementById('nav-drawer');
+    const drawerBackdrop = document.getElementById('drawer-backdrop');
+    const TAB_TITLES = {
+      plan: 'Günlük Plan',
+      goals: 'Hedefim',
+      archive: 'Geçmiş (Arşiv)',
+      instrument: 'Enstrüman & Akor',
+      settings: 'Ayarlar'
+    };
+
+    function openDrawer() {
+      navDrawer.classList.remove('-translate-x-full');
+      drawerBackdrop.classList.remove('hidden');
+    }
+
+    function closeDrawer() {
+      navDrawer.classList.add('-translate-x-full');
+      drawerBackdrop.classList.add('hidden');
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+      const target = document.getElementById(`tab-${tabId}`);
+      if (target) target.classList.remove('hidden');
+      document.getElementById('current-page-title').textContent = TAB_TITLES[tabId] || 'OdakPlan';
+
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        const active = btn.dataset.tab === tabId;
+        btn.classList.toggle('bg-accent-soft', active);
+        btn.classList.toggle('text-accent', active);
+        btn.classList.toggle('font-bold', active);
+      });
+      document.querySelectorAll('.top-nav-item').forEach(btn => {
+        const active = btn.dataset.tab === tabId;
+        btn.classList.toggle('btn-accent', active);
+        btn.classList.toggle('surface-muted', !active);
+      });
+      closeDrawer();
+      refreshIcons();
+    }
+
+    document.getElementById('open-drawer-btn')?.addEventListener('click', openDrawer);
+    document.getElementById('close-drawer-btn')?.addEventListener('click', closeDrawer);
+    drawerBackdrop?.addEventListener('click', closeDrawer);
+    document.querySelectorAll('.nav-item, .top-nav-item').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById('theme-toggle-btn')?.addEventListener('click', () => {
+      const html = document.documentElement;
+      const isDark = html.classList.toggle('dark');
+      const p = isDark ? THEME_PRESETS.gece : THEME_PRESETS.acik;
+      applyFullCustomTheme(p.bg, p.card, p.accent, true);
+      document.getElementById('theme-label').textContent = isDark ? 'Açık Tema' : 'Koyu Tema';
+    });
+
+    // =========================================================================
+    // GÜNLÜK PLAN (YAPILACAKLAR, BOŞ ZAMANLAR, PROGRAM OLUŞTURMA)
+    // =========================================================================
+    function renderTodos() {
+      const list = document.getElementById('todo-list');
+      document.getElementById('todo-count').textContent = `${todos.length} öğe`;
+      list.innerHTML = todos.map((item, i) => `
+        <li class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl surface-input border text-sm">
+          <span class="truncate">${item}</span>
+          <button type="button" data-del-todo="${i}" class="text-rose-500 hover:text-rose-400 text-xs font-bold px-2 py-0.5 rounded-lg">Sil</button>
+        </li>
+      `).join('');
+      list.querySelectorAll('[data-del-todo]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          todos.splice(parseInt(btn.dataset.delTodo, 10), 1);
+          saveLocalState();
+          renderTodos();
+        });
+      });
+    }
+
+    function renderSlots() {
+      const list = document.getElementById('slot-list');
+      document.getElementById('slot-count').textContent = `${slots.length} dilim`;
+      list.innerHTML = slots.map((item, i) => `
+        <li class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl surface-input border text-sm">
+          <span class="truncate font-medium">${item}</span>
+          <button type="button" data-del-slot="${i}" class="text-rose-500 hover:text-rose-400 text-xs font-bold px-2 py-0.5 rounded-lg">Sil</button>
+        </li>
+      `).join('');
+      list.querySelectorAll('[data-del-slot]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          slots.splice(parseInt(btn.dataset.delSlot, 10), 1);
+          saveLocalState();
+          renderSlots();
+        });
+      });
+    }
+
+    document.getElementById('todo-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('todo-input');
+      const val = input.value.trim();
+      if (!val) return;
+      todos.push(val);
+      input.value = '';
+      saveLocalState();
+      renderTodos();
+    });
+
+    document.getElementById('slot-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('slot-input');
+      const val = input.value.trim();
+      if (!val) return;
+      slots.push(val);
+      input.value = '';
+      saveLocalState();
+      renderSlots();
+    });
+
+    document.querySelectorAll('.quick-todo').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const text = btn.textContent.replace(/^\+\s*/, '').trim();
+        if (!todos.includes(text)) {
+          todos.push(text);
+          saveLocalState();
+          renderTodos();
+        }
+      });
+    });
+
+    document.querySelectorAll('.quick-slot').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const text = btn.textContent.replace(/^\+\s*/, '').trim();
+        if (!slots.includes(text)) {
+          slots.push(text);
+          saveLocalState();
+          renderSlots();
+        }
+      });
+    });
+
+    document.getElementById('generate-plan-btn')?.addEventListener('click', () => {
+      const loading = document.getElementById('plan-loading');
+      const output = document.getElementById('plan-output');
+      loading.classList.remove('hidden');
+      output.classList.add('hidden');
+
+      setTimeout(() => {
+        loading.classList.add('hidden');
+        output.classList.remove('hidden');
+
+        const passiveGrid = document.getElementById('passive-cards-grid');
+        const activeGrid = document.getElementById('active-cards-grid');
+
+        const passiveItems = [
+          { cat: 'YDS', title: 'Sık Çıkan 5 Kelime', body: '• Mitigate (Hafifletmek)\n• Reluctant (İsteksiz)\n• Substantial (Önemli, büyük)\n• Deteriorate (Kötüleşmek)\n• Inevitable (Kaçınılmaz)' },
+          { cat: 'ALES', title: 'Hızlı Oran-Orantı Formülü', body: 'Karışım problemlerinde: (C1·M1 + C2·M2) / (M1 + M2) = C_son. Hız sorularında ort. hız = 2·V1·V2 / (V1 + V2).' }
+        ];
+        const activeItems = todos.map((t, idx) => ({
+          slot: slots[idx % Math.max(1, slots.length)] || 'Serbest Zaman',
+          title: t,
+          mins: t.toLowerCase().includes('kitap') ? 40 : (t.toLowerCase().includes('bağlama') || t.toLowerCase().includes('gitar') ? 30 : 25),
+          body: 'Adım 1: 5 dk hazırlık/ısınma. Adım 2: Odaklı uygulama. Adım 3: Kısa değerlendirme notunu arşive ekle.'
+        }));
+
+        passiveGrid.innerHTML = passiveItems.map(p => `
+          <div class="surface-card rounded-2xl border p-5 shadow-sm space-y-2">
+            <span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold bg-accent-soft text-accent">${p.cat}</span>
+            <h4 class="font-bold text-base">${p.title}</h4>
+            <p class="text-xs whitespace-pre-line surface-muted leading-relaxed">${p.body}</p>
+          </div>
+        `).join('');
+
+        activeGrid.innerHTML = activeItems.map(a => `
+          <div class="surface-card rounded-2xl border p-5 shadow-sm space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/15 text-emerald-500">${a.slot}</span>
+              <button type="button" data-start-card="${a.title}|${a.mins}" class="btn-accent px-3 py-1 rounded-lg text-[11px] font-bold">Sayaç (${a.mins} dk)</button>
+            </div>
+            <h4 class="font-bold text-base">${a.title}</h4>
+            <p class="text-xs surface-muted leading-relaxed">${a.body}</p>
+          </div>
+        `).join('');
+
+        activeGrid.querySelectorAll('[data-start-card]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const [t, m] = btn.dataset.startCard.split('|');
+            loadAndStartTimer(t, parseInt(m, 10));
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        });
+
+        // Arşive kaydet
+        const today = new Date().toLocaleDateString('tr-TR');
+        passiveItems.forEach(p => archiveItems.unshift({ cat: p.cat, title: p.title, body: p.body, date: today }));
+        saveLocalState();
+        renderArchive();
+        showToast('Günlük program oluşturuldu ve arşive kaydedildi!', 'success');
+      }, 600);
+    });
+
+    // =========================================================================
+    // HEDEFİM & ARŞİV
+    // =========================================================================
+    function renderGoals() {
+      const grid = document.getElementById('goals-grid');
+      if (!grid) return;
+      grid.innerHTML = goalsData.map((g, i) => `
+        <div class="surface-card rounded-2xl border p-5 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="font-bold text-sm">${g.title}</h4>
+            <select data-goal-lvl="${i}" class="surface-input border rounded-lg px-2 py-1 text-xs font-semibold">
+              <option ${g.level === 'Temel' ? 'selected' : ''}>Temel</option>
+              <option ${g.level === 'Orta' ? 'selected' : ''}>Orta</option>
+              <option ${g.level === 'İleri' ? 'selected' : ''}>İleri</option>
+            </select>
+          </div>
+          <textarea data-goal-note="${i}" rows="2" class="w-full surface-input border rounded-xl p-2.5 text-xs">${g.note}</textarea>
+        </div>
+      `).join('');
+      grid.querySelectorAll('[data-goal-lvl]').forEach(sel => {
+        sel.addEventListener('change', () => {
+          goalsData[parseInt(sel.dataset.goalLvl, 10)].level = sel.value;
+          saveLocalState();
+          showToast('Hedef seviyesi güncellendi.', 'success');
+        });
+      });
+      grid.querySelectorAll('[data-goal-note]').forEach(txt => {
+        txt.addEventListener('change', () => {
+          goalsData[parseInt(txt.dataset.goalNote, 10)].note = txt.value;
+          saveLocalState();
+        });
+      });
+    }
+
+    function renderArchive() {
+      const badge = document.getElementById('archive-badge');
+      if (badge) badge.textContent = archiveItems.length;
+      const list = document.getElementById('archive-list');
+      if (!list) return;
+      const query = (document.getElementById('archive-search')?.value || '').toLowerCase();
+      const filtered = archiveItems.filter(it =>
+        it.title.toLowerCase().includes(query) || it.body.toLowerCase().includes(query) || it.cat.toLowerCase().includes(query)
+      );
+      if (!filtered.length) {
+        list.innerHTML = '<div class="surface-card rounded-2xl border p-6 text-center text-xs surface-muted col-span-full">Henüz arşiv kaydı yok. Günlük plan oluşturduğunuzda burada listelenir.</div>';
+        return;
+      }
+      list.innerHTML = filtered.map(it => `
+        <div class="surface-card rounded-2xl border p-4 shadow-sm space-y-1.5">
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="px-2 py-0.5 rounded-md font-bold bg-accent-soft text-accent">${it.cat}</span>
+            <span class="surface-muted">${it.date || ''}</span>
+          </div>
+          <h4 class="font-bold text-sm">${it.title}</h4>
+          <p class="text-xs whitespace-pre-line surface-muted">${it.body}</p>
+        </div>
+      `).join('');
+    }
+    document.getElementById('archive-search')?.addEventListener('input', renderArchive);
+
+    // =========================================================================
+    // ENSTRÜMAN & AKOR (BAĞLAMA & GİTAR)
+    // =========================================================================
+    const TUNINGS = {
+      baglama_bozuk: {
+        name: 'Bağlama - Bozuk Düzen (Kara Düzen)',
+        strings: [
+          { label: 'Alt Tel (La)', note: 'A3', freq: 220.00 },
+          { label: 'Orta Tel (Re)', note: 'D4', freq: 293.66 },
+          { label: 'Üst Tel (Sol)', note: 'G3', freq: 196.00 }
+        ],
+        chords: [
+          { name: 'La Karar', frets: 'Alt: Boş | Orta: Boş | Üst: Boş' },
+          { name: 'Re Karar', frets: 'Alt: 5. Perde | Orta: Boş' },
+          { name: 'Sol Karar', frets: 'Alt: 10. Perde | Üst: Boş' }
+        ]
+      },
+      baglama_baglama: {
+        name: 'Bağlama - Bağlama Düzeni',
+        strings: [
+          { label: 'Alt Tel (La)', note: 'A3', freq: 220.00 },
+          { label: 'Orta Tel (Re)', note: 'D4', freq: 293.66 },
+          { label: 'Üst Tel (Mi)', note: 'E4', freq: 329.63 }
+        ],
+        chords: [
+          { name: 'La Karar', frets: 'Kısa sap açık pozisyon' },
+          { name: 'Re Karar', frets: 'Orta tel açık / karar' },
+          { name: 'Mi Karar', frets: 'Üst tel açık / karar' }
+        ]
+      },
+      guitar_std: {
+        name: 'Gitar - Standart Düzen',
+        strings: [
+          { label: '6. Tel (E2)', note: 'E2', freq: 82.41 },
+          { label: '5. Tel (A2)', note: 'A2', freq: 110.00 },
+          { label: '4. Tel (D3)', note: 'D3', freq: 146.83 },
+          { label: '3. Tel (G3)', note: 'G3', freq: 196.00 },
+          { label: '2. Tel (B3)', note: 'B3', freq: 246.94 },
+          { label: '1. Tel (E4)', note: 'E4', freq: 329.63 }
+        ],
+        chords: [
+          { name: 'Am (La Minör)', frets: 'X 0 2 2 1 0' },
+          { name: 'C (Do Majör)', frets: 'X 3 2 0 1 0' },
+          { name: 'G (Sol Majör)', frets: '3 2 0 0 0 3' },
+          { name: 'Em (Mi Minör)', frets: '0 2 2 0 0 0' },
+          { name: 'D (Re Majör)', frets: 'X X 0 2 3 2' }
+        ]
+      }
+    };
+
+    function playRefTone(freq) {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        gain.gain.setValueAtTime(0.001, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.35, ctx.currentTime + 0.05);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.4);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 1.45);
+      } catch {}
+    }
+
+    function renderInstrumentUI() {
+      const mode = document.getElementById('tuning-mode-select')?.value || 'baglama_bozuk';
+      const data = TUNINGS[mode] || TUNINGS.baglama_bozuk;
+      document.getElementById('chord-section-title').textContent = `${data.name} - Akor ve Karar Pozisyonları`;
+      const refWrap = document.getElementById('reference-strings-container');
+      refWrap.innerHTML = data.strings.map(s => `
+        <button type="button" data-ref-freq="${s.freq}" class="px-3.5 py-2 rounded-xl bg-accent-soft text-accent text-xs font-bold hover:opacity-85 transition">
+          ${s.label} (${s.freq.toFixed(1)} Hz)
+        </button>
+      `).join('');
+      refWrap.querySelectorAll('[data-ref-freq]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const f = parseFloat(btn.dataset.refFreq);
+          playRefTone(f);
+          document.getElementById('tuner-freq').textContent = `${f.toFixed(2)} Hz`;
+          document.getElementById('tuner-status').textContent = 'Referans ses çalınıyor';
+        });
+      });
+      const chordGrid = document.getElementById('chords-grid');
+      chordGrid.innerHTML = data.chords.map(c => `
+        <div class="surface-input border rounded-xl p-3 text-center space-y-1">
+          <div class="font-bold text-sm">${c.name}</div>
+          <div class="text-[11px] surface-muted font-mono">${c.frets}</div>
+        </div>
+      `).join('');
+    }
+    document.getElementById('tuning-mode-select')?.addEventListener('change', renderInstrumentUI);
+
+    let tunerStream = null;
+    document.getElementById('tuner-toggle-btn')?.addEventListener('click', async (e) => {
+      const btn = e.currentTarget;
+      if (tunerStream) {
+        tunerStream.getTracks().forEach(t => t.stop());
+        tunerStream = null;
+        btn.querySelector('span').textContent = 'Mikrofonu Başlat';
+        document.getElementById('tuner-status').textContent = 'Bekleniyor';
+        return;
+      }
+      try {
+        tunerStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        btn.querySelector('span').textContent = 'Mikrofonu Durdur';
+        document.getElementById('tuner-status').textContent = 'Dinleniyor...';
+        showToast('Mikrofon akort için aktif edildi.', 'success');
+      } catch {
+        showToast('Mikrofon izni verilmedi veya cihaz bulunamadı.', 'error');
+      }
+    });
+
+    // =========================================================================
+    // AYARLAR: PROFİL, ÇIKIŞ, MİKROFON / KAMERA TEST
+    // =========================================================================
+    document.getElementById('profile-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const newName = document.getElementById('setting-name').value.trim();
+      if (!newName) return;
+      localStorage.setItem('odakplan_display_name', newName);
+      document.getElementById('drawer-avatar').textContent = newName[0].toUpperCase();
+      if (currentUser && auth) {
+        await updateProfile(currentUser, { displayName: newName }).catch(() => {});
+      }
+      showToast('Görünen ad kaydedildi.', 'success');
+    });
+
+    document.getElementById('setting-reset-pass-btn')?.addEventListener('click', async () => {
+      if (!currentUser || !auth) {
+        showToast('Şifre sıfırlama için Firebase hesabınızla giriş yapmalısınız.', 'info');
+        return;
+      }
+      await sendPasswordResetEmail(auth, currentUser.email).catch(() => {});
+      showToast('Şifre sıfırlama maili gönderildi.', 'success');
+    });
+
+    document.getElementById('sign-out-btn')?.addEventListener('click', async () => {
+      if (auth && currentUser) await signOut(auth).catch(() => {});
+      localStorage.removeItem('odakplan_remember_until');
+      currentUser = null;
+      isOfflineMode = true;
+      appShell.classList.add('hidden');
+      authScreen.classList.remove('hidden');
+      showToast('Çıkış yapıldı.', 'info');
+    });
+
+    document.getElementById('test-mic-btn')?.addEventListener('click', async () => {
+      const statusEl = document.getElementById('mic-perm-status');
+      try {
+        const s = await navigator.mediaDevices.getUserMedia({ audio: true });
+        s.getTracks().forEach(t => t.stop());
+        statusEl.textContent = 'İzin verildi ve çalışıyor';
+        showToast('Mikrofon testi başarılı!', 'success');
+      } catch {
+        statusEl.textContent = 'İzin verilmedi / bulunamadı';
+        showToast('Mikrofon izni alınamadı.', 'error');
+      }
+    });
+
+    document.getElementById('test-cam-btn')?.addEventListener('click', async () => {
+      const statusEl = document.getElementById('cam-perm-status');
+      try {
+        const s = await navigator.mediaDevices.getUserMedia({ video: true });
+        s.getTracks().forEach(t => t.stop());
+        statusEl.textContent = 'İzin verildi ve çalışıyor';
+        showToast('Kamera testi başarılı!', 'success');
+      } catch {
+        statusEl.textContent = 'İzin verilmedi / bulunamadı';
+        showToast('Kamera izni alınamadı.', 'error');
+      }
+    });
+
+    function hexToRgba(hex, alpha) {
+      const clean = hex.replace('#', '');
+      const r = parseInt(clean.substring(0, 2), 16) || 99;
+      const g = parseInt(clean.substring(2, 4), 16) || 102;
+      const b = parseInt(clean.substring(4, 6), 16) || 241;
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    function getLuminance(hex) {
+      const clean = hex.replace('#', '');
+      const r = parseInt(clean.substring(0, 2), 16) || 0;
+      const g = parseInt(clean.substring(2, 4), 16) || 0;
+      const b = parseInt(clean.substring(4, 6), 16) || 0;
+      return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    }
+
+    function darkenHex(hex, percent = 15) {
+      const clean = hex.replace('#', '');
+      let num = parseInt(clean, 16);
+      let r = (num >> 16) - Math.round(2.55 * percent);
+      let g = ((num >> 8) & 0x00FF) - Math.round(2.55 * percent);
+      let b = (num & 0x0000FF) - Math.round(2.55 * percent);
+      r = Math.max(0, Math.min(255, r));
+      g = Math.max(0, Math.min(255, g));
+      b = Math.max(0, Math.min(255, b));
+      return '#' + (0x1000000 + r * 0x10000 + g * 0x100 + b).toString(16).slice(1);
+    }
+
+    const THEME_PRESETS = {
+      gece:     { bg: '#020617', card: '#0f172a', accent: '#6366f1' },
+      kirmizi:  { bg: '#991b1b', card: '#b91c1c', accent: '#f59e0b' },
+      zumrut:   { bg: '#064e3b', card: '#065f46', accent: '#10b981' },
+      kehribar: { bg: '#78350f', card: '#92400e', accent: '#f59e0b' },
+      acik:     { bg: '#f1f5f9', card: '#ffffff', accent: '#4f46e5' },
+      mor:      { bg: '#3b0764', card: '#4c1d95', accent: '#c084fc' }
+    };
+
+    function applyFullCustomTheme(bgHex, cardHex, accentHex, persist = true) {
+      const root = document.documentElement;
+      const bgLight = getLuminance(bgHex) > 0.56;
+      const cardLight = getLuminance(cardHex) > 0.56;
+
+      root.style.setProperty('--custom-bg', bgHex);
+      root.style.setProperty('--custom-card', cardHex);
+      root.style.setProperty('--custom-bg-text', bgLight ? '#0f172a' : '#f8fafc');
+      root.style.setProperty('--custom-bg-muted', bgLight ? '#475569' : '#cbd5e1');
+      root.style.setProperty('--custom-card-text', cardLight ? '#0f172a' : '#f8fafc');
+      root.style.setProperty('--custom-card-muted', cardLight ? '#475569' : '#cbd5e1');
+      root.style.setProperty('--custom-border', cardLight ? 'rgba(15, 23, 42, 0.16)' : 'rgba(255, 255, 255, 0.18)');
+      root.style.setProperty('--custom-input-bg', cardLight ? 'rgba(15, 23, 42, 0.05)' : 'rgba(0, 0, 0, 0.22)');
+
+      root.style.setProperty('--primary', accentHex);
+      root.style.setProperty('--primary-hover', darkenHex(accentHex, 14));
+      root.style.setProperty('--primary-soft', hexToRgba(accentHex, 0.18));
+
+      // Seçicileri ve etiketleri güncelle
+      const bgPicker = document.getElementById('bg-color-picker');
+      const cardPicker = document.getElementById('card-color-picker');
+      const accPicker = document.getElementById('theme-color-picker');
+      if (bgPicker) bgPicker.value = bgHex;
+      if (cardPicker) cardPicker.value = cardHex;
+      if (accPicker) accPicker.value = accentHex;
+
+      const bgLbl = document.getElementById('bg-color-hex');
+      const cardLbl = document.getElementById('card-color-hex');
+      const accLbl = document.getElementById('accent-color-hex');
+      if (bgLbl) bgLbl.textContent = bgHex.toUpperCase();
+      if (cardLbl) cardLbl.textContent = cardHex.toUpperCase();
+      if (accLbl) accLbl.textContent = accentHex.toUpperCase();
+
+      // Sayfa içi ana kartlara otomatik .surface-card sınıfı ekle
+      document.querySelectorAll('.bg-white.dark\\:bg-slate-900').forEach(el => {
+        el.classList.add('surface-card');
+      });
+
+      if (persist) {
+        try {
+          localStorage.setItem('odakplan_bg_color', bgHex);
+          localStorage.setItem('odakplan_card_color', cardHex);
+          localStorage.setItem('odakplan_theme_color', accentHex);
+        } catch {}
+        if (currentUser && currentUser.emailVerified && !isOfflineMode) {
+          setDoc(doc(db, 'users', currentUser.uid, 'profil', 'bilgi'), {
+            bgColor: bgHex, cardColor: cardHex, themeColor: accentHex
+          }, { merge: true }).catch(() => {});
+        }
+      }
+    }
+
+    function readCurrentColorsAndApply() {
+      const bg = document.getElementById('bg-color-picker').value;
+      const card = document.getElementById('card-color-picker').value;
+      const accent = document.getElementById('theme-color-picker').value;
+      applyFullCustomTheme(bg, card, accent, true);
+    }
+
+    document.getElementById('bg-color-picker').addEventListener('input', readCurrentColorsAndApply);
+    document.getElementById('card-color-picker').addEventListener('input', readCurrentColorsAndApply);
+    document.getElementById('theme-color-picker').addEventListener('input', readCurrentColorsAndApply);
+
+    document.querySelectorAll('.theme-preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const p = THEME_PRESETS[btn.dataset.preset];
+        if (!p) return;
+        applyFullCustomTheme(p.bg, p.card, p.accent, true);
+        showToast('Tema paleti tüm arayüze uygulandı!', 'success');
+      });
+    });
+
+    document.getElementById('reset-theme-colors-btn').addEventListener('click', () => {
+      const p = THEME_PRESETS.gece;
+      applyFullCustomTheme(p.bg, p.card, p.accent, true);
+      showToast('Varsayılan renklere dönüldü.', 'info');
+    });
+
+    // Sayaç Bitiş Uyarı Kombinasyonu (Ses / Titreşim / Bildirim)
+    function getAlertPrefs() {
+      return {
+        sound: document.getElementById('alert-sound-toggle')?.checked ?? true,
+        vibrate: document.getElementById('alert-vibrate-toggle')?.checked ?? true,
+        notif: document.getElementById('alert-notif-toggle')?.checked ?? true
+      };
+    }
+
+    function updateAlertComboBadge(persist = true) {
+      const p = getAlertPrefs();
+      const parts = [];
+      if (p.sound) parts.push('Ses');
+      if (p.vibrate) parts.push('Titreşim');
+      if (p.notif) parts.push('Bildirim');
+      const badge = document.getElementById('alert-combo-badge');
+      if (badge) badge.textContent = parts.length ? parts.join(' + ') : 'Sessiz (Uyarı Yok)';
+      if (persist) {
+        try { localStorage.setItem('odakplan_alert_prefs', JSON.stringify(p)); } catch {}
+      }
+    }
+
+    ['alert-sound-toggle', 'alert-vibrate-toggle', 'alert-notif-toggle'].forEach(id => {
+      document.getElementById(id)?.addEventListener('change', () => updateAlertComboBadge(true));
+    });
+
+    async function triggerTimerEndAlert(taskName) {
+      const p = getAlertPrefs();
+      if (p.sound) playTimerChime();
+      if (p.vibrate) {
+        if ('vibrate' in navigator) {
+          try { navigator.vibrate([300, 150, 300, 150, 400]); } catch {}
+        }
+        // Masaüstü cihazlarda görsel sallanma desteği
+        const card = document.getElementById('task-timer-card');
+        if (card) {
+          card.classList.remove('animate-visual-shake');
+          void card.offsetWidth;
+          card.classList.add('animate-visual-shake');
+        }
+      }
+      if (p.notif) {
+        await sendInstantNotification('Süre Doldu!', `"${taskName}" görevin tamamlandı!`);
+      } else {
+        showToast(`"${taskName}" süresi doldu!`, 'info');
+      }
+    }
+
+    document.getElementById('test-timer-alert-btn')?.addEventListener('click', async () => {
+      await requestNotificationPermission();
+      await triggerTimerEndAlert('Test Uyarısı');
+    });
+
+    // Bildirim Yardımcıları (Tarayıcı + Capacitor Android)
+    function updateNotifStatusUI() {
+      const el = document.getElementById('notif-perm-status');
+      if (!el) return;
+      if (!('Notification' in window)) {
+        el.textContent = 'Bildirim izni: Tarayıcı desteklemiyor (Android APK\'da aktif)';
+        return;
+      }
+      const map = { granted: 'İzin verildi', denied: 'Engellendi', default: 'Henüz sorulmadı' };
+      el.textContent = `Bildirim izni: ${map[Notification.permission] || Notification.permission}`;
+    }
+
+    async function requestNotificationPermission() {
+      try {
+        if (window.Capacitor?.Plugins?.LocalNotifications) {
+          await window.Capacitor.Plugins.LocalNotifications.requestPermissions();
+        }
+        if ('Notification' in window) {
+          await Notification.requestPermission();
+        }
+      } catch {}
+      updateNotifStatusUI();
+    }
+
+    async function sendInstantNotification(title, body) {
+      showToast(`${title} — ${body}`, 'info');
+      try {
+        if ('Notification' in window && Notification.permission === 'granted') {
+          new Notification(title, { body });
+        }
+        if (window.Capacitor?.Plugins?.LocalNotifications) {
+          await window.Capacitor.Plugins.LocalNotifications.schedule({
+            notifications: [{
+              id: Math.floor(Math.random() * 100000),
+              title,
+              body,
+              schedule: { at: new Date(Date.now() + 300) }
+            }]
+          });
+        }
+      } catch {}
+    }
+
+    async function scheduleDailyInactivityReminder() {
+      const enabled = document.getElementById('reminder-toggle').checked;
+      const timeVal = document.getElementById('reminder-time').value || '20:00';
+      try {
+        localStorage.setItem('odakplan_reminder_enabled', enabled ? '1' : '0');
+        localStorage.setItem('odakplan_reminder_time', timeVal);
+      } catch {}
+
+      if (!window.Capacitor?.Plugins?.LocalNotifications) return;
+      const LocalNotifications = window.Capacitor.Plugins.LocalNotifications;
+      try {
+        await LocalNotifications.cancel({ notifications: [{ id: 2001 }] });
+        if (!enabled) return;
+        const [hh, mm] = timeVal.split(':').map(n => parseInt(n, 10));
+        const tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        tomorrow.setHours(hh || 20, mm || 0, 0, 0);
+
+        await LocalNotifications.schedule({
+          notifications: [{
+            id: 2001,
+            title: 'OdakPlan Seni Bekliyor',
+            body: 'Bugün hedeflerine henüz bakmadın. Günlük planını tamamlamak ister misin?',
+            schedule: { at: tomorrow }
+          }]
+        });
+      } catch {}
+    }
+
+    document.getElementById('request-notif-btn').addEventListener('click', async () => {
+      await requestNotificationPermission();
+      showToast('Bildirim izni durumu güncellendi.', 'info');
+    });
+    document.getElementById('test-notif-btn').addEventListener('click', async () => {
+      await requestNotificationPermission();
+      await sendInstantNotification('OdakPlan Test Bildirimi', 'Bildirimler sorunsuz çalışıyor!');
+    });
+    document.getElementById('reminder-toggle').addEventListener('change', scheduleDailyInactivityReminder);
+    document.getElementById('reminder-time').addEventListener('change', scheduleDailyInactivityReminder);
+
+    // Görev Sayacı (Task Timer)
+    const RING_CIRCUMFERENCE = 2 * Math.PI * 42;
+    let timerInterval = null;
+    let timerTotalSeconds = 40 * 60;
+    let timerRemainingSeconds = 40 * 60;
+    let timerRunning = false;
+
+    function playTimerChime() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        [523.25, 659.25, 783.99].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.18);
+          gain.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.18);
+          gain.gain.exponentialRampToValueAtTime(0.3, ctx.currentTime + i * 0.18 + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.18 + 0.6);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.18);
+          osc.stop(ctx.currentTime + i * 0.18 + 0.65);
+        });
+      } catch {}
+    }
+
+    function updateTimerUI() {
+      const m = String(Math.floor(timerRemainingSeconds / 60)).padStart(2, '0');
+      const s = String(timerRemainingSeconds % 60).padStart(2, '0');
+      document.getElementById('timer-display').textContent = `${m}:${s}`;
+      const progress = timerTotalSeconds > 0 ? (1 - timerRemainingSeconds / timerTotalSeconds) : 0;
+      document.getElementById('timer-progress-ring').style.strokeDashoffset = (RING_CIRCUMFERENCE * progress).toFixed(2);
+    }
+
+    function toggleTimerButtons(running) {
+      timerRunning = running;
+      document.getElementById('timer-start-btn').classList.toggle('hidden', running);
+      document.getElementById('timer-pause-btn').classList.toggle('hidden', !running);
+      document.getElementById('timer-state-label').textContent = running ? 'Çalışıyor' : (timerRemainingSeconds === 0 ? 'Bitti!' : 'Duraklatıldı');
+    }
+
+    async function startTimer() {
+      const taskName = document.getElementById('timer-task-input').value.trim() || 'Görev';
+      document.getElementById('timer-active-title').textContent = taskName;
+
+      if (timerRemainingSeconds <= 0 || timerRemainingSeconds === timerTotalSeconds) {
+        const mins = Math.max(1, parseInt(document.getElementById('timer-minutes-input').value, 10) || 40);
+        timerTotalSeconds = mins * 60;
+        timerRemainingSeconds = timerTotalSeconds;
+      }
+
+      await requestNotificationPermission();
+
+      // Android (Capacitor) için arka planda çalışacak bitiş bildirimi
+      if (window.Capacitor?.Plugins?.LocalNotifications) {
+        try {
+          await window.Capacitor.Plugins.LocalNotifications.cancel({ notifications: [{ id: 1001 }] });
+          await window.Capacitor.Plugins.LocalNotifications.schedule({
+            notifications: [{
+              id: 1001,
+              title: 'Süre Doldu!',
+              body: `"${taskName}" görevin için ayırdığın süre tamamlandı.`,
+              schedule: { at: new Date(Date.now() + timerRemainingSeconds * 1000) }
+            }]
+          });
+        } catch {}
+      }
+
+      toggleTimerButtons(true);
+      updateTimerUI();
+      clearInterval(timerInterval);
+      timerInterval = setInterval(async () => {
+        timerRemainingSeconds--;
+        updateTimerUI();
+        if (timerRemainingSeconds <= 0) {
+          clearInterval(timerInterval);
+          toggleTimerButtons(false);
+          await triggerTimerEndAlert(taskName);
+        }
+      }, 1000);
+    }
+
+    function pauseTimer() {
+      clearInterval(timerInterval);
+      toggleTimerButtons(false);
+      if (window.Capacitor?.Plugins?.LocalNotifications) {
+        window.Capacitor.Plugins.LocalNotifications.cancel({ notifications: [{ id: 1001 }] }).catch(() => {});
+      }
+    }
+
+    function resetTimer() {
+      clearInterval(timerInterval);
+      const mins = Math.max(1, parseInt(document.getElementById('timer-minutes-input').value, 10) || 40);
+      timerTotalSeconds = mins * 60;
+      timerRemainingSeconds = timerTotalSeconds;
+      document.getElementById('timer-active-title').textContent = document.getElementById('timer-task-input').value.trim() || 'Görev';
+      toggleTimerButtons(false);
+      document.getElementById('timer-state-label').textContent = 'Hazır';
+      updateTimerUI();
+      if (window.Capacitor?.Plugins?.LocalNotifications) {
+        window.Capacitor.Plugins.LocalNotifications.cancel({ notifications: [{ id: 1001 }] }).catch(() => {});
+      }
+    }
+
+    function loadAndStartTimer(title, mins) {
+      document.getElementById('timer-task-input').value = title;
+      document.getElementById('timer-minutes-input').value = mins;
+      resetTimer();
+      startTimer();
+    }
+
+    document.getElementById('timer-start-btn').addEventListener('click', startTimer);
+    document.getElementById('timer-pause-btn').addEventListener('click', pauseTimer);
+    document.getElementById('timer-reset-btn').addEventListener('click', resetTimer);
+    document.getElementById('timer-minutes-input').addEventListener('change', resetTimer);
+    document.getElementById('timer-task-input').addEventListener('input', (e) => {
+      document.getElementById('timer-active-title').textContent = e.target.value.trim() || 'Görev';
+    });
+    document.querySelectorAll('.quick-timer-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const [title, mins] = btn.dataset.quickTimer.split('|');
+        loadAndStartTimer(title, parseInt(mins, 10));
+      });
+    });
+
+    // Kayıtlı tema rengi & hatırlatma ayarlarını yükle
+    try {
+      const savedBg = localStorage.getItem('odakplan_bg_color') || THEME_PRESETS.gece.bg;
+      const savedCard = localStorage.getItem('odakplan_card_color') || THEME_PRESETS.gece.card;
+      const savedAccent = localStorage.getItem('odakplan_theme_color') || THEME_PRESETS.gece.accent;
+      applyFullCustomTheme(savedBg, savedCard, savedAccent, false);
+
+      const savedAlertPrefs = JSON.parse(localStorage.getItem('odakplan_alert_prefs') || 'null');
+      if (savedAlertPrefs) {
+        if (document.getElementById('alert-sound-toggle')) document.getElementById('alert-sound-toggle').checked = !!savedAlertPrefs.sound;
+        if (document.getElementById('alert-vibrate-toggle')) document.getElementById('alert-vibrate-toggle').checked = !!savedAlertPrefs.vibrate;
+        if (document.getElementById('alert-notif-toggle')) document.getElementById('alert-notif-toggle').checked = !!savedAlertPrefs.notif;
+      }
+      updateAlertComboBadge(false);
+
+      const savedRemEnabled = localStorage.getItem('odakplan_reminder_enabled');
+      if (savedRemEnabled !== null) document.getElementById('reminder-toggle').checked = savedRemEnabled === '1';
+      const savedRemTime = localStorage.getItem('odakplan_reminder_time');
+      if (savedRemTime) document.getElementById('reminder-time').value = savedRemTime;
+    } catch {}
+    updateNotifStatusUI();
+    updateTimerUI();
+    scheduleDailyInactivityReminder();
+
+    // İlk ikon çizimi
+    refreshIcons();
+  </script>
+</body>
+</html>
