@@ -383,7 +383,6 @@
 
       <!-- SEKME 4: ENSTRÜMAN & AKOR -->
       <section id="tab-instrument" class="tab-section hidden space-y-5">
-        <!-- Modern Canlı Akort Aleti (Tuner) -->
         <div class="surface-card border rounded-2xl p-5 sm:p-6 shadow-sm space-y-5">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
@@ -404,7 +403,6 @@
             </div>
           </div>
 
-          <!-- Gösterge Paneli -->
           <div class="rounded-2xl bg-slate-500/10 p-6 text-center space-y-4">
             <div class="flex items-center justify-center gap-6">
               <span id="tuner-flat-ind" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-500/10 surface-muted transition">♭ PES</span>
@@ -415,7 +413,6 @@
               <span id="tuner-sharp-ind" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-500/10 surface-muted transition">♯ TİZ</span>
             </div>
 
-            <!-- Akort İbresi Barı -->
             <div class="max-w-md mx-auto space-y-2">
               <div class="relative h-3 rounded-full bg-slate-500/20 overflow-hidden">
                 <div class="absolute left-1/2 top-0 bottom-0 w-0.5 bg-emerald-500 z-10 -translate-x-1/2"></div>
@@ -429,7 +426,1188 @@
             </div>
           </div>
 
-          <!-- Tel / Referans Ses Butonları -->
           <div class="space-y-2">
             <p class="text-xs font-bold surface-muted">Referans Tel Sesleri (Tıklayıp dinle):</p>
-            <div id="tuner-strings-row" class="flex flex-wrap gap-2
+            <div id="tuner-strings-row" class="flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SEKME 5: MESAJLAR (Sadece Yönetici ↔ Kullanıcı) -->
+      <section id="tab-messages" class="tab-section hidden space-y-4">
+        <div class="surface-card border rounded-2xl p-4 shadow-sm space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b" style="border-color: var(--custom-border);">
+            <div>
+              <h3 class="text-lg font-extrabold">Mesajlar</h3>
+              <p id="chat-role-subtitle" class="text-xs surface-muted">Yalnızca yönetici ile güvenli birebir mesajlaşma.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="grant-media-perm-btn" type="button" class="px-3 py-1.5 rounded-xl bg-accent-soft text-accent text-xs font-bold">Ses / Kamera İzni Ver</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <!-- Yönetici için kullanıcı listesi -->
+            <div id="chat-users-sidebar" class="hidden lg:col-span-4 space-y-2 border-r pr-3" style="border-color: var(--custom-border);">
+              <p class="text-xs font-bold surface-muted">Kayıtlı Kullanıcılar</p>
+              <div id="chat-users-list" class="space-y-1.5 max-h-96 overflow-y-auto"></div>
+            </div>
+
+            <!-- Sohbet Alanı -->
+            <div id="chat-main-area" class="lg:col-span-12 flex flex-col h-[30rem] rounded-2xl bg-slate-500/5 border relative overflow-hidden" style="border-color: var(--custom-border);">
+              <div class="px-4 py-2.5 border-b flex items-center justify-between bg-slate-500/10" style="border-color: var(--custom-border);">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-8 h-8 rounded-full btn-accent flex items-center justify-center text-xs font-extrabold">G</div>
+                  <div>
+                    <p id="chat-active-title" class="text-xs font-bold leading-tight">Yönetici ile Sohbet</p>
+                    <p class="text-[10px] text-emerald-500 font-semibold leading-tight">● Çevrimiçi • Güvenli</p>
+                  </div>
+                </div>
+                <span class="text-[10px] surface-muted">WhatsApp Tarzı</span>
+              </div>
+
+              <div id="chat-messages-box" class="flex-1 overflow-y-auto p-4 space-y-2.5" style="background-image: radial-gradient(rgba(148,163,184,0.12) 1px, transparent 1px); background-size: 16px 16px;"></div>
+
+              <!-- Sticker & Emoji Seçici Panel -->
+              <div id="chat-sticker-panel" class="hidden absolute bottom-16 left-3 right-3 sm:right-auto sm:w-80 surface-card border rounded-2xl p-3 shadow-2xl z-20 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-bold">Sticker &amp; Hızlı Emojiler</span>
+                  <button id="chat-sticker-close" type="button" class="text-xs surface-muted hover:text-rose-500 font-bold px-1">×</button>
+                </div>
+                <div id="chat-sticker-grid" class="grid grid-cols-5 gap-1.5 text-2xl text-center"></div>
+              </div>
+
+              <!-- Anlık Kamera (Fotoğraf Çek) Modalı -->
+              <div id="chat-camera-modal" class="hidden absolute inset-0 z-30 bg-black/95 flex flex-col justify-between p-4">
+                <div class="flex items-center justify-between text-white">
+                  <span class="text-xs font-bold">Anlık Fotoğraf Çek</span>
+                  <button id="chat-camera-close" type="button" class="px-2.5 py-1 rounded-lg bg-white/15 text-xs font-bold">Kapat</button>
+                </div>
+                <video id="chat-camera-video" autoplay playsinline class="w-full max-h-72 object-cover rounded-2xl bg-black my-auto"></video>
+                <canvas id="chat-camera-canvas" class="hidden"></canvas>
+                <div class="flex items-center justify-center gap-3">
+                  <button id="chat-camera-capture" type="button" class="btn-accent px-6 py-2.5 rounded-full text-xs font-bold shadow-lg">📸 Fotoğraf Çek ve Gönder</button>
+                </div>
+              </div>
+
+              <form id="chat-form" class="p-2.5 border-t flex items-center gap-1.5 bg-slate-500/10" style="border-color: var(--custom-border);">
+                <button id="chat-emoji-btn" type="button" class="p-2 rounded-xl bg-slate-500/15 text-sm hover:opacity-80 transition" title="Sticker & Emoji">😊</button>
+                <button id="chat-camera-btn" type="button" class="p-2 rounded-xl bg-slate-500/15 hover:opacity-80 transition" title="Anlık Fotoğraf Çek">
+                  <i data-lucide="camera" class="w-4 h-4"></i>
+                </button>
+                <label class="p-2 rounded-xl bg-slate-500/15 cursor-pointer hover:opacity-80 transition" title="Galeriden Fotoğraf/Video">
+                  <i data-lucide="image" class="w-4 h-4"></i>
+                  <input id="chat-file-input" type="file" accept="image/*,video/*" capture="environment" class="hidden" />
+                </label>
+                <button id="chat-audio-btn" type="button" class="p-2 rounded-xl bg-slate-500/15 hover:opacity-80 transition" title="Ses Kaydı">
+                  <i data-lucide="mic" class="w-4 h-4"></i>
+                </button>
+                <input id="chat-input" type="text" placeholder="Mesaj yaz..." class="surface-input flex-1 px-3.5 py-2 rounded-full border text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                <button type="submit" class="btn-accent px-4 py-2 rounded-full text-xs font-bold shrink-0">Gönder</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SEKME 6: AYARLAR -->
+      <section id="tab-settings" class="tab-section hidden space-y-5">
+        <div class="surface-card border rounded-2xl p-5 shadow-sm space-y-5">
+          <div>
+            <h3 class="text-lg font-extrabold">Görünüm ve Kişiselleştirme</h3>
+            <p class="surface-muted text-xs">Renkleri, yazı boyutunu ve karşılama metnini kendine göre ayarla.</p>
+          </div>
+
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <p class="text-sm font-bold">Tema Modu</p>
+              <p class="text-xs surface-muted">Karanlık / Aydınlık görünüm arasında geçiş yap.</p>
+            </div>
+            <button id="theme-toggle-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-500/15 text-xs font-bold">Mod Değiştir</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <label class="space-y-1">
+              <span class="text-xs font-bold">Vurgu Rengi</span>
+              <input id="color-primary" type="color" value="#6366f1" class="w-full h-10 rounded-xl cursor-pointer bg-transparent" />
+            </label>
+            <label class="space-y-1">
+              <span class="text-xs font-bold">Arka Plan Rengi</span>
+              <input id="color-bg" type="color" value="#020617" class="w-full h-10 rounded-xl cursor-pointer bg-transparent" />
+            </label>
+            <label class="space-y-1">
+              <span class="text-xs font-bold">Kart Rengi</span>
+              <input id="color-card" type="color" value="#0f172a" class="w-full h-10 rounded-xl cursor-pointer bg-transparent" />
+            </label>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label class="space-y-1">
+              <span class="text-xs font-bold">Karşılama Başlığı</span>
+              <input id="setting-greeting" type="text" placeholder="Hoş geldin" class="surface-input w-full px-3 py-2 rounded-xl border text-xs" />
+            </label>
+            <label class="space-y-1">
+              <span class="text-xs font-bold">Yazı Boyutu</span>
+              <select id="setting-font-size" class="surface-input w-full px-3 py-2 rounded-xl border text-xs font-semibold">
+                <option value="14px">Küçük (14px)</option>
+                <option value="16px" selected>Normal (16px)</option>
+                <option value="18px">Büyük (18px)</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button id="save-theme-btn" type="button" class="btn-accent px-4 py-2 rounded-xl text-xs font-bold">Ayarları Kaydet</button>
+            <button id="reset-theme-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-500/15 text-xs font-bold">Renkleri Sıfırla</button>
+          </div>
+        </div>
+
+        <!-- Uygulama İzinleri (Tek Seferlik) -->
+        <div class="surface-card border rounded-2xl p-5 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-extrabold">Uygulama İzinleri (Tek Seferlik)</h3>
+              <p class="surface-muted text-xs">İzinler bir kez onaylanıp kaydedilir, her girişte tekrar sorulmaz.</p>
+            </div>
+            <button id="perm-all-btn" type="button" class="btn-accent px-3.5 py-2 rounded-xl text-xs font-bold shrink-0">Tümünü İste</button>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <button id="perm-location-btn" type="button" class="p-3 rounded-xl bg-slate-500/10 text-xs font-bold hover:bg-accent-soft transition flex flex-col items-center gap-1">
+              <span>📍 Konum İzni</span>
+              <span id="perm-status-loc" class="text-[10px] surface-muted font-semibold">Bekliyor</span>
+            </button>
+            <button id="perm-camera-btn" type="button" class="p-3 rounded-xl bg-slate-500/10 text-xs font-bold hover:bg-accent-soft transition flex flex-col items-center gap-1">
+              <span>📷 Kamera İzni</span>
+              <span id="perm-status-cam" class="text-[10px] surface-muted font-semibold">Bekliyor</span>
+            </button>
+            <button id="perm-mic-btn" type="button" class="p-3 rounded-xl bg-slate-500/10 text-xs font-bold hover:bg-accent-soft transition flex flex-col items-center gap-1">
+              <span>🎙️ Mikrofon İzni</span>
+              <span id="perm-status-mic" class="text-[10px] surface-muted font-semibold">Bekliyor</span>
+            </button>
+            <button id="perm-notif-btn" type="button" class="p-3 rounded-xl bg-slate-500/10 text-xs font-bold hover:bg-accent-soft transition flex flex-col items-center gap-1">
+              <span>🔔 Bildirim İzni</span>
+              <span id="perm-status-notif" class="text-[10px] surface-muted font-semibold">Bekliyor</span>
+            </button>
+          </div>
+          <p class="text-[11px] surface-muted">Not: Tarayıcı izni önceden engellediyse adres çubuğundaki kilit/ayar simgesinden izinleri sıfırlayıp tekrar tıklayabilirsin.</p>
+        </div>
+      </section>
+
+      <!-- SEKME 7: YÖNETİCİ PANELİ (Sadece ADMIN_EMAIL için görünür) -->
+      <section id="tab-admin" class="tab-section hidden space-y-5">
+        <div class="surface-card border rounded-2xl p-5 shadow-sm space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-lg font-extrabold text-amber-500 flex items-center gap-2">
+                <i data-lucide="shield" class="w-5 h-5"></i>
+                Yönetici Paneli
+              </h3>
+              <p class="surface-muted text-xs">Tüm kayıtlı kullanıcıları incelemek için isim kutucuğuna tıkla.</p>
+            </div>
+            <button id="admin-refresh-btn" type="button" class="btn-accent px-3.5 py-2 rounded-xl text-xs font-bold">Yenile</button>
+          </div>
+
+          <div id="admin-users-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+          <p id="admin-empty" class="surface-muted text-xs text-center py-6">Kayıtlı kullanıcı bulunamadı.</p>
+        </div>
+
+        <!-- Seçili Kullanıcı Detay Sayfası -->
+        <div id="admin-user-detail" class="hidden surface-card border rounded-2xl p-5 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h4 id="admin-detail-name" class="text-lg font-extrabold">--</h4>
+              <p id="admin-detail-email" class="text-xs surface-muted">--</p>
+            </div>
+            <button id="admin-detail-close" type="button" class="px-3 py-1.5 rounded-xl bg-slate-500/15 text-xs font-bold">Kapat</button>
+          </div>
+          <div id="admin-detail-body" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth, onAuthStateChanged, signInWithEmailAndPassword,
+      createUserWithEmailAndPassword, signOut, updateProfile,
+      setPersistence, browserLocalPersistence, browserSessionPersistence
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore, doc, getDoc, setDoc, collection, getDocs,
+      addDoc, deleteDoc, query, orderBy, onSnapshot, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDxMEYGHqQu5sa3eUJ-dcaWnZGbk8Aj4z8",
+      authDomain: "gzm0-85ac6.firebaseapp.com",
+      projectId: "gzm0-85ac6",
+      storageBucket: "gzm0-85ac6.firebasestorage.app",
+      messagingSenderId: "861658772568",
+      appId: "1:861658772568:web:46421286cafe372d04062d",
+      measurementId: "G-YQRN5T4T6C"
+    };
+
+    const ADMIN_EMAIL = "karabulutemre5261@gmail.com";
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let currentUser = null;
+    let isOfflineMode = false;
+    let authMode = "login";
+    let unsubChat = null;
+    let activeChatThreadId = null;
+
+    let appData = {
+      tasks: [],
+      goals: [],
+      archive: [],
+      customEvents: {},
+      location: null,
+      settings: {
+        theme: "dark",
+        primary: "#6366f1",
+        bg: "#020617",
+        card: "#0f172a",
+        greeting: "Hoş geldin",
+        fontSize: "16px"
+      }
+    };
+
+    const HOLIDAYS = {
+      "01-01": "Yılbaşı",
+      "04-23": "Ulusal Egemenlik ve Çocuk Bayramı",
+      "05-01": "Emek ve Dayanışma Günü",
+      "05-19": "Atatürk'ü Anma, Gençlik ve Spor Bayramı",
+      "07-15": "Demokrasi ve Milli Birlik Günü",
+      "08-30": "Zafer Bayramı",
+      "10-29": "Cumhuriyet Bayramı"
+    };
+
+    const showToast = (msg, type = "info") => {
+      const box = document.getElementById("toast-container");
+      const el = document.createElement("div");
+      const colors = type === "error" ? "bg-rose-600 text-white" : type === "success" ? "bg-emerald-600 text-white" : "bg-slate-800 text-white";
+      el.className = `${colors} px-4 py-2.5 rounded-xl text-xs font-semibold shadow-xl pointer-events-auto`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 3000);
+    };
+
+    const isAdminUser = () => currentUser && currentUser.email && currentUser.email.toLowerCase() === ADMIN_EMAIL.toLowerCase();
+
+    const saveLocal = () => localStorage.setItem("gzm_data_v1", JSON.stringify(appData));
+    const loadLocal = () => {
+      try {
+        const raw = localStorage.getItem("gzm_data_v1");
+        if (raw) appData = { ...appData, ...JSON.parse(raw) };
+      } catch {}
+    };
+
+    const saveData = async () => {
+      saveLocal();
+      updateStats();
+      if (!currentUser || isOfflineMode) return;
+      try {
+        await setDoc(doc(db, "users", currentUser.uid), {
+          ...appData,
+          displayName: currentUser.displayName || "Kullanıcı",
+          email: currentUser.email || "",
+          updatedAt: new Date().toISOString()
+        }, { merge: true });
+      } catch (e) {
+        console.warn("Firestore kayıt hatası:", e);
+      }
+    };
+
+    const updateStats = () => {
+      const total = appData.tasks.length;
+      const done = appData.tasks.filter(t => t.done).length;
+      document.getElementById("stat-total-tasks").textContent = total;
+      document.getElementById("stat-done-tasks").textContent = done;
+      document.getElementById("stat-goals-count").textContent = appData.goals.length;
+      document.getElementById("stat-archive-count").textContent = appData.archive.length;
+    };
+
+    const applySettings = () => {
+      const s = appData.settings;
+      document.documentElement.classList.toggle("dark", s.theme !== "light");
+      document.documentElement.style.setProperty("--primary", s.primary || "#6366f1");
+      if (s.bg) document.documentElement.style.setProperty("--custom-bg", s.bg);
+      if (s.card) document.documentElement.style.setProperty("--custom-card", s.card);
+      document.documentElement.style.fontSize = s.fontSize || "16px";
+      document.getElementById("greeting-subtitle").textContent = s.greeting || "Hoş geldin";
+      document.getElementById("color-primary").value = s.primary || "#6366f1";
+      document.getElementById("color-bg").value = s.bg || "#020617";
+      document.getElementById("color-card").value = s.card || "#0f172a";
+      document.getElementById("setting-greeting").value = s.greeting || "Hoş geldin";
+      document.getElementById("setting-font-size").value = s.fontSize || "16px";
+    };
+
+    // Canlı Saat
+    const tickClock = () => {
+      const now = new Date();
+      const time = now.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      const shortTime = now.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+      const dateStr = now.toLocaleDateString("tr-TR");
+      document.getElementById("live-clock").textContent = time;
+      document.getElementById("live-date-short").textContent = dateStr;
+      document.getElementById("hero-clock").textContent = shortTime;
+      document.getElementById("hero-date").textContent = dateStr;
+    };
+    setInterval(tickClock, 1000);
+    tickClock();
+
+    // Sekme Değiştirme
+    const pageTitles = {
+      plan: "Günlük Plan",
+      goals: "Hedefim",
+      archive: "Geçmiş (Arşiv)",
+      instrument: "Enstrüman & Akor",
+      messages: "Mesajlar",
+      settings: "Ayarlar",
+      admin: "Yönetici Paneli"
+    };
+
+    const switchTab = (tab) => {
+      if (tab === "admin" && !isAdminUser()) {
+        showToast("Bu bölüme sadece yönetici erişebilir.", "error");
+        return;
+      }
+      sessionStorage.setItem("gzm_last_tab", tab);
+      document.querySelectorAll(".tab-section").forEach(s => s.classList.add("hidden"));
+      document.getElementById(`tab-${tab}`)?.classList.remove("hidden");
+      document.getElementById("current-page-title").textContent = pageTitles[tab] || "GZM";
+
+      document.querySelectorAll(".nav-item, .top-nav-item").forEach(b => {
+        b.classList.toggle("bg-accent-soft", b.dataset.tab === tab);
+        b.classList.toggle("text-accent", b.dataset.tab === tab);
+      });
+      closeDrawer();
+      if (tab === "admin") loadAdminUsers();
+      if (tab === "messages") initChat();
+    };
+
+    document.querySelectorAll("[data-tab]").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+    document.getElementById("header-chat-btn").addEventListener("click", () => switchTab("messages"));
+
+    const openDrawer = () => {
+      document.getElementById("drawer-overlay").classList.remove("hidden");
+      document.getElementById("drawer-panel").classList.remove("-translate-x-full");
+    };
+    const closeDrawer = () => {
+      document.getElementById("drawer-overlay").classList.add("hidden");
+      document.getElementById("drawer-panel").classList.add("-translate-x-full");
+    };
+    document.getElementById("open-drawer-btn").addEventListener("click", openDrawer);
+    document.getElementById("close-drawer-btn").addEventListener("click", closeDrawer);
+    document.getElementById("drawer-overlay").addEventListener("click", closeDrawer);
+
+    // AUTH İŞLEMLERİ
+    document.getElementById("auth-tab-login").addEventListener("click", () => {
+      authMode = "login";
+      document.getElementById("auth-name-wrap").classList.add("hidden");
+      document.getElementById("auth-submit-btn").textContent = "Giriş Yap";
+      document.getElementById("auth-tab-login").className = "btn-accent py-2 rounded-xl text-xs font-bold transition";
+      document.getElementById("auth-tab-register").className = "py-2 rounded-xl text-xs font-bold surface-muted transition";
+    });
+    document.getElementById("auth-tab-register").addEventListener("click", () => {
+      authMode = "register";
+      document.getElementById("auth-name-wrap").classList.remove("hidden");
+      document.getElementById("auth-submit-btn").textContent = "Kayıt Ol";
+      document.getElementById("auth-tab-register").className = "btn-accent py-2 rounded-xl text-xs font-bold transition";
+      document.getElementById("auth-tab-login").className = "py-2 rounded-xl text-xs font-bold surface-muted transition";
+    });
+
+    document.getElementById("auth-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("auth-email").value.trim();
+      const password = document.getElementById("auth-password").value;
+      const name = document.getElementById("auth-name").value.trim();
+      const remember = document.getElementById("auth-remember").checked;
+      const errBox = document.getElementById("auth-error-box");
+      errBox.classList.add("hidden");
+
+      try {
+        await setPersistence(auth, remember ? browserLocalPersistence : browserSessionPersistence);
+        if (authMode === "register") {
+          const cred = await createUserWithEmailAndPassword(auth, email, password);
+          if (name) await updateProfile(cred.user, { displayName: name });
+          await setDoc(doc(db, "users", cred.user.uid), {
+            ...appData,
+            displayName: name || email.split("@")[0],
+            email,
+            createdAt: new Date().toISOString()
+          }, { merge: true });
+          showToast("Kayıt başarılı!", "success");
+        } else {
+          await signInWithEmailAndPassword(auth, email, password);
+          showToast("Giriş yapıldı!", "success");
+        }
+      } catch (err) {
+        errBox.textContent = err.message || "Giriş başarısız.";
+        errBox.classList.remove("hidden");
+      }
+    });
+
+    document.getElementById("offline-preview-btn").addEventListener("click", () => {
+      isOfflineMode = true;
+      sessionStorage.setItem("gzm_offline_active", "1");
+      loadLocal();
+      enterApp();
+    });
+
+    document.getElementById("logout-btn").addEventListener("click", async () => {
+      sessionStorage.removeItem("gzm_offline_active");
+      sessionStorage.removeItem("gzm_last_tab");
+      if (!isOfflineMode) await signOut(auth);
+      isOfflineMode = false;
+      currentUser = null;
+      document.getElementById("app-screen").classList.add("hidden");
+      document.getElementById("auth-screen").classList.remove("hidden");
+    });
+
+    const enterApp = () => {
+      document.getElementById("auth-screen").classList.add("hidden");
+      document.getElementById("app-screen").classList.remove("hidden");
+      const admin = isAdminUser();
+      document.getElementById("top-nav-admin").classList.toggle("hidden", !admin);
+      document.getElementById("drawer-nav-admin").classList.toggle("hidden", !admin);
+      document.getElementById("user-display-name").textContent = currentUser?.displayName || "Misafir Kullanıcı";
+      document.getElementById("user-display-email").textContent = isOfflineMode ? "Çevrimdışı Mod" : (currentUser?.email || "");
+      document.getElementById("sync-dot").className = `w-2 h-2 rounded-full ${isOfflineMode ? "bg-amber-400" : "bg-emerald-400"}`;
+      document.getElementById("sync-text").textContent = isOfflineMode ? "Yerel Mod" : "Bulut Aktif";
+      applySettings();
+      renderAll();
+      const lastTab = sessionStorage.getItem("gzm_last_tab");
+      if (lastTab && document.getElementById(`tab-${lastTab}`)) {
+        switchTab(lastTab);
+      }
+      if (window.lucide) lucide.createIcons();
+    };
+
+    if (sessionStorage.getItem("gzm_offline_active") === "1") {
+      isOfflineMode = true;
+      loadLocal();
+      enterApp();
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        currentUser = user;
+        isOfflineMode = false;
+        sessionStorage.removeItem("gzm_offline_active");
+        loadLocal();
+        try {
+          const snap = await getDoc(doc(db, "users", user.uid));
+          if (snap.exists()) {
+            appData = { ...appData, ...snap.data() };
+          } else {
+            await saveData();
+          }
+        } catch (e) {
+          showToast("Veriler okunamadı: " + e.message, "error");
+        }
+        enterApp();
+      }
+    });
+
+    // TAKVİM
+    let calDate = new Date();
+    let selectedDateKey = `${calDate.getFullYear()}-${String(calDate.getMonth() + 1).padStart(2, "0")}-${String(calDate.getDate()).padStart(2, "0")}`;
+
+    const renderCalendar = () => {
+      const year = calDate.getFullYear();
+      const month = calDate.getMonth();
+      const months = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+      document.getElementById("cal-month-year").textContent = `${months[month]} ${year}`;
+      const grid = document.getElementById("cal-grid");
+      grid.innerHTML = "";
+      const firstDay = (new Date(year, month, 1).getDay() + 6) % 7;
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      for (let i = 0; i < firstDay; i++) grid.appendChild(document.createElement("div"));
+      const todayKey = new Date().toISOString().slice(0, 10);
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const key = `${year}-${String(month + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        const mmdd = key.slice(5);
+        const hasEvent = (appData.customEvents?.[key]?.length || 0) > 0 || !!HOLIDAYS[mmdd];
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `h-9 rounded-xl text-xs font-bold relative transition ${
+          key === selectedDateKey ? "btn-accent shadow" : key === todayKey ? "bg-accent-soft text-accent" : "hover:bg-slate-500/15"
+        }`;
+        btn.textContent = d;
+        if (hasEvent) {
+          const dot = document.createElement("span");
+          dot.className = "absolute bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-amber-400";
+          btn.appendChild(dot);
+        }
+        btn.addEventListener("click", () => {
+          selectedDateKey = key;
+          renderCalendar();
+        });
+        grid.appendChild(btn);
+      }
+
+      const mmdd = selectedDateKey.slice(5);
+      const info = document.getElementById("cal-selected-info");
+      info.textContent = `${selectedDateKey}${HOLIDAYS[mmdd] ? " • " + HOLIDAYS[mmdd] : ""}`;
+      const list = document.getElementById("cal-selected-events-list");
+      list.innerHTML = "";
+      (appData.customEvents?.[selectedDateKey] || []).forEach((ev, idx) => {
+        const li = document.createElement("li");
+        li.className = "flex items-center justify-between gap-2 bg-slate-500/10 px-2.5 py-1.5 rounded-lg";
+        li.innerHTML = `<span class="truncate">${ev}</span><button type="button" class="text-rose-500 font-bold px-1">×</button>`;
+        li.querySelector("button").addEventListener("click", () => {
+          appData.customEvents[selectedDateKey].splice(idx, 1);
+          saveData();
+          renderCalendar();
+        });
+        list.appendChild(li);
+      });
+    };
+
+    document.getElementById("cal-prev-btn").addEventListener("click", () => { calDate.setMonth(calDate.getMonth() - 1); renderCalendar(); });
+    document.getElementById("cal-next-btn").addEventListener("click", () => { calDate.setMonth(calDate.getMonth() + 1); renderCalendar(); });
+    document.getElementById("cal-today-btn").addEventListener("click", () => {
+      calDate = new Date();
+      selectedDateKey = `${calDate.getFullYear()}-${String(calDate.getMonth() + 1).padStart(2, "0")}-${String(calDate.getDate()).padStart(2, "0")}`;
+      renderCalendar();
+    });
+    document.getElementById("cal-event-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = document.getElementById("cal-event-input");
+      const val = input.value.trim();
+      if (!val) return;
+      if (!appData.customEvents) appData.customEvents = {};
+      if (!appData.customEvents[selectedDateKey]) appData.customEvents[selectedDateKey] = [];
+      appData.customEvents[selectedDateKey].push(val);
+      input.value = "";
+      saveData();
+      renderCalendar();
+      showToast("Takvime eklendi.", "success");
+    });
+
+    // TİK LİSTESİ
+    const renderTasks = () => {
+      const list = document.getElementById("gzm-check-list");
+      const empty = document.getElementById("gzm-check-empty");
+      list.innerHTML = "";
+      const total = appData.tasks.length;
+      const done = appData.tasks.filter(t => t.done).length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      document.getElementById("gzm-check-stats").textContent = `${done} / ${total} Tamamlandı (%${pct})`;
+      document.getElementById("gzm-check-progress").style.width = `${pct}%`;
+      empty.classList.toggle("hidden", total > 0);
+      appData.tasks.forEach((t, i) => {
+        const li = document.createElement("li");
+        li.className = "flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-500/10";
+        li.innerHTML = `<label class="flex items-center gap-2.5 flex-1 cursor-pointer"><input type="checkbox" ${t.done ? "checked" : ""} class="w-4 h-4 accent-emerald-500" /><span class="text-sm ${t.done ? "line-through surface-muted" : ""}">${t.text}</span></label><button type="button" class="text-rose-500 text-xs font-bold px-2">Sil</button>`;
+        li.querySelector("input").addEventListener("change", (e) => {
+          appData.tasks[i].done = e.target.checked;
+          saveData();
+          renderTasks();
+        });
+        li.querySelector("button").addEventListener("click", () => {
+          appData.tasks.splice(i, 1);
+          saveData();
+          renderTasks();
+        });
+        list.appendChild(li);
+      });
+    };
+    document.getElementById("gzm-check-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = document.getElementById("gzm-check-input");
+      const text = input.value.trim();
+      if (!text) return;
+      appData.tasks.unshift({ text, done: false, createdAt: new Date().toISOString() });
+      input.value = "";
+      saveData();
+      renderTasks();
+    });
+    document.getElementById("gzm-archive-done-btn").addEventListener("click", () => {
+      const doneItems = appData.tasks.filter(t => t.done);
+      if (!doneItems.length) return showToast("Arşivlenecek tamamlanmış görev yok.");
+      const now = new Date().toLocaleDateString("tr-TR");
+      doneItems.forEach(d => appData.archive.unshift({ text: d.text, date: now }));
+      appData.tasks = appData.tasks.filter(t => !t.done);
+      saveData();
+      renderTasks();
+      renderArchive();
+      showToast(`${doneItems.length} görev arşivlendi.`, "success");
+    });
+
+    // HEDEFLER
+    const renderGoals = () => {
+      const list = document.getElementById("goals-list");
+      const empty = document.getElementById("goals-empty");
+      list.innerHTML = "";
+      empty.classList.toggle("hidden", appData.goals.length > 0);
+      appData.goals.forEach((g, i) => {
+        const li = document.createElement("li");
+        li.className = "flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-500/10";
+        li.innerHTML = `<div><p class="text-sm font-semibold">${g.text}</p><span class="text-[10px] font-bold text-accent">${g.category}</span></div><button type="button" class="text-rose-500 text-xs font-bold">Sil</button>`;
+        li.querySelector("button").addEventListener("click", () => {
+          appData.goals.splice(i, 1);
+          saveData();
+          renderGoals();
+        });
+        list.appendChild(li);
+      });
+    };
+    document.getElementById("goal-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = document.getElementById("goal-input");
+      const text = input.value.trim();
+      if (!text) return;
+      appData.goals.unshift({ text, category: document.getElementById("goal-category").value });
+      input.value = "";
+      saveData();
+      renderGoals();
+    });
+
+    // ARŞİV
+    const renderArchive = () => {
+      const list = document.getElementById("archive-list");
+      const empty = document.getElementById("archive-empty");
+      list.innerHTML = "";
+      empty.classList.toggle("hidden", appData.archive.length > 0);
+      appData.archive.forEach((a) => {
+        const li = document.createElement("li");
+        li.className = "flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-500/10 text-xs";
+        li.innerHTML = `<span>${a.text}</span><span class="surface-muted">${a.date || ""}</span>`;
+        list.appendChild(li);
+      });
+    };
+    document.getElementById("clear-archive-btn").addEventListener("click", () => {
+      appData.archive = [];
+      saveData();
+      renderArchive();
+    });
+
+    // POMODORO
+    let timerSec = 25 * 60;
+    let timerId = null;
+    const drawTimer = () => {
+      const m = String(Math.floor(timerSec / 60)).padStart(2, "0");
+      const s = String(timerSec % 60).padStart(2, "0");
+      document.getElementById("timer-display").textContent = `${m}:${s}`;
+    };
+    document.getElementById("timer-start-btn").addEventListener("click", (e) => {
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+        e.target.textContent = "Başlat";
+      } else {
+        e.target.textContent = "Durdur";
+        timerId = setInterval(() => {
+          if (timerSec > 0) { timerSec--; drawTimer(); }
+          else { clearInterval(timerId); timerId = null; e.target.textContent = "Başlat"; showToast("Odak süresi bitti!", "success"); }
+        }, 1000);
+      }
+    });
+    document.getElementById("timer-reset-btn").addEventListener("click", () => {
+      clearInterval(timerId);
+      timerId = null;
+      timerSec = 25 * 60;
+      drawTimer();
+      document.getElementById("timer-start-btn").textContent = "Başlat";
+    });
+
+    // CANLI AKORT ALETİ
+    const STRINGS = {
+      guitar: [{ n: "E2", f: 82.41 }, { n: "A2", f: 110 }, { n: "D3", f: 146.83 }, { n: "G3", f: 196 }, { n: "B3", f: 246.94 }, { n: "E4", f: 329.63 }],
+      baglama: [{ n: "A2", f: 110 }, { n: "D3", f: 146.83 }, { n: "G3", f: 196 }],
+      ukulele: [{ n: "G4", f: 392 }, { n: "C4", f: 261.63 }, { n: "E4", f: 329.63 }, { n: "A4", f: 440 }],
+      chromatic: [{ n: "A4", f: 440 }, { n: "E4", f: 329.63 }, { n: "D4", f: 293.66 }]
+    };
+    const renderStrings = () => {
+      const mode = document.getElementById("tuner-instrument-select").value;
+      const row = document.getElementById("tuner-strings-row");
+      row.innerHTML = "";
+      (STRINGS[mode] || STRINGS.chromatic).forEach(st => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "px-3.5 py-2 rounded-xl bg-slate-500/15 hover:bg-accent-soft hover:text-accent text-xs font-bold transition";
+        b.textContent = `${st.n} (${st.f} Hz)`;
+        b.addEventListener("click", () => {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.value = st.f;
+          gain.gain.setValueAtTime(0.2, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.2);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(); osc.stop(ctx.currentTime + 1.2);
+        });
+        row.appendChild(b);
+      });
+    };
+    document.getElementById("tuner-instrument-select").addEventListener("change", renderStrings);
+    renderStrings();
+
+    let audioCtx = null, analyser = null, micStream = null, tunerActive = false;
+    const autoCorrelate = (buf, sr) => {
+      let size = buf.length, rms = 0;
+      for (let i = 0; i < size; i++) rms += buf[i] * buf[i];
+      if (Math.sqrt(rms / size) < 0.01) return -1;
+      let c = new Array(size).fill(0);
+      for (let i = 0; i < size; i++) for (let j = 0; j < size - i; j++) c[i] += buf[j] * buf[j + i];
+      let d = 0; while (c[d] > c[d + 1]) d++;
+      let maxval = -1, maxpos = -1;
+      for (let i = d; i < size; i++) if (c[i] > maxval) { maxval = c[i]; maxpos = i; }
+      return sr / maxpos;
+    };
+    const NOTES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+    const updateTuner = () => {
+      if (!tunerActive) return;
+      const buf = new Float32Array(analyser.fftSize);
+      analyser.getFloatTimeDomainData(buf);
+      const freq = autoCorrelate(buf, audioCtx.sampleRate);
+      if (freq > 50 && freq < 1200) {
+        const noteNum = 12 * (Math.log(freq / 440) / Math.log(2)) + 69;
+        const rounded = Math.round(noteNum);
+        const cents = Math.floor((noteNum - rounded) * 100);
+        document.getElementById("tuner-note-display").textContent = NOTES[(rounded + 120) % 12];
+        document.getElementById("tuner-freq-display").textContent = `${freq.toFixed(1)} Hz`;
+        document.getElementById("tuner-needle").style.left = `${Math.max(0, Math.min(100, 50 + cents))}%`;
+        document.getElementById("tuner-status-text").textContent = Math.abs(cents) <= 5 ? "TAM AKORT!" : `${cents > 0 ? "+" : ""}${cents}¢`;
+      }
+      requestAnimationFrame(updateTuner);
+    };
+    document.getElementById("tuner-toggle-btn").addEventListener("click", async (e) => {
+      if (tunerActive) {
+        tunerActive = false;
+        micStream?.getTracks().forEach(t => t.stop());
+        e.target.textContent = "Mikrofonu Başlat";
+        document.getElementById("tuner-status-text").textContent = "Durduruldu";
+      } else {
+        try {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          const src = audioCtx.createMediaStreamSource(micStream);
+          analyser = audioCtx.createAnalyser();
+          analyser.fftSize = 2048;
+          src.connect(analyser);
+          tunerActive = true;
+          e.target.textContent = "Durdur";
+          document.getElementById("tuner-status-text").textContent = "Dinleniyor...";
+          updateTuner();
+        } catch {
+          showToast("Mikrofon izni verilmedi.", "error");
+        }
+      }
+    });
+
+    // MESAJLAŞMA (Sadece Yönetici ↔ Kullanıcı)
+    const initChat = async () => {
+      if (!currentUser || isOfflineMode) return;
+      if (isAdminUser()) {
+        document.getElementById("chat-users-sidebar").classList.remove("hidden");
+        document.getElementById("chat-main-area").className = "lg:col-span-8 flex flex-col h-[28rem] rounded-2xl bg-slate-500/5 border";
+        const snap = await getDocs(collection(db, "users"));
+        const list = document.getElementById("chat-users-list");
+        list.innerHTML = "";
+        snap.forEach(d => {
+          const u = d.data();
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "w-full text-left p-2.5 rounded-xl bg-slate-500/10 hover:bg-accent-soft text-xs font-bold truncate";
+          b.textContent = u.displayName || u.email || d.id;
+          b.addEventListener("click", () => {
+            document.getElementById("chat-active-title").textContent = u.displayName || u.email;
+            subscribeChat(d.id);
+          });
+          list.appendChild(b);
+        });
+      } else {
+        document.getElementById("chat-users-sidebar").classList.add("hidden");
+        document.getElementById("chat-main-area").className = "lg:col-span-12 flex flex-col h-[28rem] rounded-2xl bg-slate-500/5 border";
+        subscribeChat(currentUser.uid);
+      }
+    };
+
+    const subscribeChat = (threadId) => {
+      activeChatThreadId = threadId;
+      if (unsubChat) unsubChat();
+      const q = query(collection(db, "chats", threadId, "messages"), orderBy("createdAt", "asc"));
+      unsubChat = onSnapshot(q, (snap) => {
+        const box = document.getElementById("chat-messages-box");
+        box.innerHTML = "";
+        snap.forEach(d => {
+          const m = d.data();
+          const mine = m.senderUid === currentUser.uid;
+          const wrap = document.createElement("div");
+          wrap.className = `flex ${mine ? "justify-end" : "justify-start"}`;
+          const bubble = document.createElement("div");
+          const isSticker = m.type === "sticker";
+          bubble.className = isSticker
+            ? "max-w-[75%] px-2 py-1 text-4xl leading-none"
+            : `max-w-[78%] px-3 py-2 rounded-2xl text-xs shadow-sm ${mine ? "bg-emerald-600 text-white rounded-br-sm" : "surface-card border rounded-bl-sm"}`;
+          if (m.type === "image" && m.mediaData) {
+            const img = document.createElement("img");
+            img.src = m.mediaData;
+            img.className = "rounded-xl max-h-56 w-auto mb-1";
+            bubble.appendChild(img);
+          } else if (m.type === "video" && m.mediaData) {
+            const vid = document.createElement("video");
+            vid.src = m.mediaData;
+            vid.controls = true;
+            vid.className = "rounded-xl max-h-56 w-auto mb-1";
+            bubble.appendChild(vid);
+          } else {
+            const p = document.createElement("p");
+            p.textContent = m.text || "";
+            bubble.appendChild(p);
+          }
+          if (mine || isAdminUser()) {
+            const del = document.createElement("button");
+            del.type = "button";
+            del.className = "text-[10px] opacity-75 hover:opacity-100 mt-1 underline block";
+            del.textContent = "Sil";
+            del.addEventListener("click", (ev) => {
+              ev.preventDefault();
+              ev.stopPropagation();
+              deleteDoc(doc(db, "chats", threadId, "messages", d.id));
+            });
+            bubble.appendChild(del);
+          }
+          wrap.appendChild(bubble);
+          box.appendChild(wrap);
+        });
+        box.scrollTop = box.scrollHeight;
+      });
+    };
+
+    const sendChatPayload = async (payload) => {
+      if (!activeChatThreadId || !currentUser || isOfflineMode) {
+        return showToast("Mesaj göndermek için çevrimiçi giriş yapmalısınız.", "error");
+      }
+      await addDoc(collection(db, "chats", activeChatThreadId, "messages"), {
+        ...payload,
+        senderUid: currentUser.uid,
+        senderEmail: currentUser.email,
+        createdAt: serverTimestamp()
+      });
+    };
+
+    document.getElementById("chat-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const input = document.getElementById("chat-input");
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = "";
+      await sendChatPayload({ type: "text", text });
+    });
+
+    // Sticker Paneli
+    const STICKERS = ["😀", "😂", "🥰", "😎", "🔥", "🎉", "🙏", "👍", "❤️", "✨", "👏", "🤝", "🎵", "📚", "💪"];
+    const stickerGrid = document.getElementById("chat-sticker-grid");
+    STICKERS.forEach(st => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "p-1.5 rounded-xl hover:bg-slate-500/15 transition";
+      b.textContent = st;
+      b.addEventListener("click", async (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        document.getElementById("chat-sticker-panel").classList.add("hidden");
+        await sendChatPayload({ type: "sticker", text: st });
+      });
+      stickerGrid.appendChild(b);
+    });
+
+    document.getElementById("chat-emoji-btn").addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      document.getElementById("chat-sticker-panel").classList.toggle("hidden");
+    });
+    document.getElementById("chat-sticker-close").addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      document.getElementById("chat-sticker-panel").classList.add("hidden");
+    });
+
+    // Anlık Kamera (Fotoğraf Çekip Gönderme)
+    let chatCamStream = null;
+    const closeChatCamera = () => {
+      chatCamStream?.getTracks().forEach(t => t.stop());
+      chatCamStream = null;
+      document.getElementById("chat-camera-modal").classList.add("hidden");
+    };
+    document.getElementById("chat-camera-btn").addEventListener("click", async (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        return showToast("Kamera erişimi için HTTPS bağlantısı gerekli.", "error");
+      }
+      try {
+        chatCamStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+        document.getElementById("chat-camera-video").srcObject = chatCamStream;
+        document.getElementById("chat-camera-modal").classList.remove("hidden");
+      } catch (err) {
+        showToast("Kamera açılamadı: " + (err?.message || "İzin reddedildi."), "error");
+      }
+    });
+    document.getElementById("chat-camera-close").addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      closeChatCamera();
+    });
+    document.getElementById("chat-camera-capture").addEventListener("click", async (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const video = document.getElementById("chat-camera-video");
+      const canvas = document.getElementById("chat-camera-canvas");
+      canvas.width = video.videoWidth || 640;
+      canvas.height = video.videoHeight || 480;
+      canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
+      const dataUrl = canvas.toDataURL("image/jpeg", 0.65);
+      closeChatCamera();
+      await sendChatPayload({ type: "image", mediaData: dataUrl, text: "Fotoğraf" });
+      showToast("Fotoğraf gönderildi!", "success");
+    });
+
+    // Galeriden Fotoğraf / Video Gönderme
+    document.getElementById("chat-file-input").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (file.size > 900 * 1024) {
+        e.target.value = "";
+        return showToast("Dosya çok büyük (maks. 900KB). Daha küçük bir fotoğraf/video seçin.", "error");
+      }
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const isVideo = file.type.startsWith("video/");
+        await sendChatPayload({ type: isVideo ? "video" : "image", mediaData: reader.result, text: file.name });
+        showToast(isVideo ? "Video gönderildi!" : "Fotoğraf gönderildi!", "success");
+      };
+      reader.readAsDataURL(file);
+      e.target.value = "";
+    });
+
+    document.getElementById("grant-media-perm-btn").addEventListener("click", async (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        return showToast("Bu tarayıcı veya bağlantı (HTTP) ses/kamera iznini desteklemiyor. HTTPS kullanın.", "error");
+      }
+      try {
+        const s = await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
+        s.getTracks().forEach(t => t.stop());
+        localStorage.setItem("gzm_perm_cam", "granted");
+        localStorage.setItem("gzm_perm_mic", "granted");
+        updatePermUI();
+        showToast("Ses ve kamera izni verildi.", "success");
+      } catch (err) {
+        const reason = err?.name === "NotAllowedError" ? "Tarayıcıda izin engellenmiş." : err?.name === "NotFoundError" ? "Kamera/mikrofon bulunamadı." : (err?.message || "İzin alınamadı.");
+        showToast("Ses/kamera izni alınamadı: " + reason, "error");
+      }
+    });
+
+    // AYARLAR & İZİNLER
+    const updatePermUI = () => {
+      const setBadge = (id, key) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const val = localStorage.getItem(key);
+        if (val === "granted") {
+          el.textContent = "Verildi ✓";
+          el.className = "text-[10px] text-emerald-500 font-bold";
+        } else if (val === "denied") {
+          el.textContent = "Engelli ✕";
+          el.className = "text-[10px] text-rose-500 font-bold";
+        } else {
+          el.textContent = "Bekliyor";
+          el.className = "text-[10px] surface-muted font-semibold";
+        }
+      };
+      setBadge("perm-status-loc", "gzm_perm_loc");
+      setBadge("perm-status-cam", "gzm_perm_cam");
+      setBadge("perm-status-mic", "gzm_perm_mic");
+      setBadge("perm-status-notif", "gzm_perm_notif");
+    };
+
+    const requestLocationPerm = () => {
+      if (!navigator.geolocation) {
+        return showToast("Tarayıcınız konum özelliğini desteklemiyor.", "error");
+      }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          appData.location = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+          localStorage.setItem("gzm_perm_loc", "granted");
+          updatePermUI();
+          saveData();
+          showToast("Konum izni verildi ve kaydedildi!", "success");
+        },
+        (err) => {
+          localStorage.setItem("gzm_perm_loc", err.code === 1 ? "denied" : "");
+          updatePermUI();
+          const msg = err.code === 1 ? "Konum izni tarayıcıda engellenmiş." : err.code === 2 ? "Konum bilgisi alınamadı." : "Konum isteği zaman aşımına uğradı.";
+          showToast(msg, "error");
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+      );
+    };
+
+    const requestCameraPerm = async () => {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        return showToast("Kamera izni için HTTPS bağlantısı gerekli.", "error");
+      }
+      try {
+        const s = await navigator.mediaDevices.getUserMedia({ video: true });
+        s.getTracks().forEach(t => t.stop());
+        localStorage.setItem("gzm_perm_cam", "granted");
+        updatePermUI();
+        showToast("Kamera izni verildi!", "success");
+      } catch (err) {
+        if (err?.name === "NotAllowedError") localStorage.setItem("gzm_perm_cam", "denied");
+        updatePermUI();
+        const reason = err?.name === "NotAllowedError" ? "Tarayıcıda engellenmiş." : err?.name === "NotFoundError" ? "Kamera cihazı bulunamadı." : (err?.message || "Reddedildi.");
+        showToast("Kamera izni alınamadı: " + reason, "error");
+      }
+    };
+
+    const requestMicPerm = async () => {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        return showToast("Mikrofon izni için HTTPS bağlantısı gerekli.", "error");
+      }
+      try {
+        const s = await navigator.mediaDevices.getUserMedia({ audio: true });
+        s.getTracks().forEach(t => t.stop());
+        localStorage.setItem("gzm_perm_mic", "granted");
+        updatePermUI();
+        showToast("Mikrofon izni verildi!", "success");
+      } catch (err) {
+        if (err?.name === "NotAllowedError") localStorage.setItem("gzm_perm_mic", "denied");
+        updatePermUI();
+        const reason = err?.name === "NotAllowedError" ? "Tarayıcıda engellenmiş." : err?.name === "NotFoundError" ? "Mikrofon cihazı bulunamadı." : (err?.message || "Reddedildi.");
+        showToast("Mikrofon izni alınamadı: " + reason, "error");
+      }
+    };
+
+    const requestNotifPerm = async () => {
+      if (typeof Notification === "undefined" || !Notification.requestPermission) {
+        return showToast("Bu tarayıcı bildirimleri desteklemiyor.", "error");
+      }
+      try {
+        const r = await Notification.requestPermission();
+        localStorage.setItem("gzm_perm_notif", r || "denied");
+        updatePermUI();
+        showToast(`Bildirim izni: ${r === "granted" ? "Verildi" : "Engellendi"}`, r === "granted" ? "success" : "info");
+      } catch {
+        showToast("Bildirim izni alınamadı.", "error");
+      }
+    };
+
+    document.getElementById("perm-location-btn").addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      requestLocationPerm();
+    });
+    document.getElementById("perm-camera-btn").addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      requestCameraPerm();
+    });
+    document.getElementById("perm-mic-btn").addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      requestMicPerm();
+    });
+    document.getElementById("perm-notif-btn").addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      requestNotifPerm();
+    });
+    document.getElementById("perm-all-btn").addEventListener("click", async (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      requestLocationPerm();
+      await requestCameraPerm();
+      await requestMicPerm();
+      await requestNotifPerm();
+    });
+    updatePermUI();
+
+    // YÖNETİCİ PANELİ
+    const loadAdminUsers = async () => {
+      if (!isAdminUser()) return;
+      const grid = document.getElementById("admin-users-grid");
+      const empty = document.getElementById("admin-empty");
+      if (!grid || !empty) return;
+      grid.innerHTML = "";
+      if (isOfflineMode) {
+        empty.textContent = "Yönetici paneli için çevrimiçi yönetici hesabıyla giriş yapın.";
+        empty.classList.remove("hidden");
+        return;
+      }
+      try {
+        const snap = await getDocs(collection(db, "users"));
+        empty.classList.toggle("hidden", !snap.empty);
+        snap.forEach((d) => {
+          const u = d.data();
+          const card = document.createElement("button");
+          card.type = "button";
+          card.className = "text-left p-4 rounded-2xl bg-slate-500/10 hover:bg-accent-soft border transition space-y-1";
+          card.style.borderColor = "var(--custom-border)";
+          card.innerHTML = `
+            <p class="font-bold text-sm truncate">${u.displayName || "İsimsiz Kullanıcı"}</p>
+            <p class="text-[11px] surface-muted truncate">${u.email || d.id}</p>
+            <p class="text-[10px] text-accent font-semibold pt-1">Detayları gör →</p>
+          `;
+          card.addEventListener("click", () => showAdminUserDetail(u));
+          grid.appendChild(card);
+        });
+      } catch (e) {
+        empty.textContent = "Kullanıcılar yüklenemedi: " + e.message;
+        empty.classList.remove("hidden");
+      }
+    };
+
+    const showAdminUserDetail = (u) => {
+      document.getElementById("admin-user-detail").classList.remove("hidden");
+      document.getElementById("admin-detail-name").textContent = u.displayName || "İsimsiz Kullanıcı";
+      document.getElementById("admin-detail-email").textContent = u.email || "--";
+      const body = document.getElementById("admin-detail-body");
+      const locText = u.location
+        ? `<a href="https://www.google.com/maps?q=${u.location.lat},${u.location.lng}" target="_blank" class="text-accent underline">${u.location.lat.toFixed(5)}, ${u.location.lng.toFixed(5)} (Haritada Aç)</a>`
+        : "Konum paylaşılmadı";
+      const tasksHtml = (u.tasks || []).map(t => `<li>${t.done ? "✓" : "○"} ${t.text}</li>`).join("") || "<li class='surface-muted'>Kayıt yok</li>";
+      const goalsHtml = (u.goals || []).map(g => `<li>• ${g.text} (${g.category || ""})</li>`).join("") || "<li class='surface-muted'>Kayıt yok</li>";
+      const archiveHtml = (u.archive || []).map(a => `<li>• ${a.text} (${a.date || ""})</li>`).join("") || "<li class='surface-muted'>Kayıt yok</li>";
+      const eventsEntries = Object.entries(u.customEvents || {}).flatMap(([date, list]) => (list || []).map(ev => `<li>• ${date}: ${ev}</li>`));
+      const eventsHtml = eventsEntries.join("") || "<li class='surface-muted'>Kayıt yok</li>";
+
+      body.innerHTML = `
+        <div class="p-3 rounded-xl bg-slate-500/10 space-y-1"><p class="font-bold">Konum</p><p>${locText}</p></div>
+        <div class="p-3 rounded-xl bg-slate-500/10 space-y-1"><p class="font-bold">Son Güncelleme</p><p class="surface-muted">${u.updatedAt ? new Date(u.updatedAt).toLocaleString("tr-TR") : "--"}</p></div>
+        <div class="p-3 rounded-xl bg-slate-500/10 space-y-1"><p class="font-bold">Görevler</p><ul class="space-y-0.5">${tasksHtml}</ul></div>
+        <div class="p-3 rounded-xl bg-slate-500/10 space-y-1"><p class="font-bold">Hedefler</p><ul class="space-y-0.5">${goalsHtml}</ul></div>
+        <div class="p-3 rounded-xl bg-slate-500/10 space-y-1"><p class="font-bold">Arşiv</p><ul class="space-y-0.5">${archiveHtml}</ul></div>
+        <div class="p-3 rounded-xl bg-slate-500/10 space-y-1"><p class="font-bold">Takvim Notları</p><ul class="space-y-0.5">${eventsHtml}</ul></div>
+      `;
+    };
+
+    document.getElementById("admin-refresh-btn")?.addEventListener("click", loadAdminUsers);
+    document.getElementById("admin-detail-close")?.addEventListener("click", () => {
+      document.getElementById("admin-user-detail").classList.add("hidden");
+    });
+
+    const renderAll = () => {
+      renderCalendar();
+      renderTasks();
+      renderGoals();
+      renderArchive();
+      updateStats();
+      drawTimer();
+    };
+  </script>
+</body>
+</html>
