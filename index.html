@@ -431,7 +431,7 @@
         </div>
       </section>
 
-      <!-- SEKME: AI ARAŞTIRMA (Canlı İnternet + Görsel + Tekrarsız Arşiv Hafızası) -->
+      <!-- SEKME: AI ARAŞTIRMA -->
       <section id="tab-ai" class="tab-section hidden space-y-5">
         <div class="surface-card border rounded-2xl p-5 shadow-sm space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -457,7 +457,7 @@
         </div>
       </section>
 
-      <!-- SEKME: MOD (Cevaplar Gizli Olarak Yönetici Tarafından Verilir) -->
+      <!-- SEKME: MOD (Cevaplar Gizli Olarak Yönetici Tarafından Verilir, Karşılıklı Konuşma Kutusu) -->
       <section id="tab-mood" class="tab-section hidden space-y-5">
         <div class="surface-card border rounded-2xl p-5 shadow-sm space-y-4">
           <div>
@@ -465,13 +465,13 @@
               <i data-lucide="heart-handshake" class="w-5 h-5 text-rose-400"></i>
               Mod &amp; İçsel Destek
             </h3>
-            <p class="surface-muted text-xs">Bugün nasıl hissediyorsun? Yaz, sana özel destek yanıtı burada görünsün.</p>
+            <p class="surface-muted text-xs">Bugün nasıl hissediyorsun? Yaz, sana özel destek yanıtı burada görünsün ve istediğin kadar devam yaz.</p>
           </div>
           <form id="mood-form" class="flex flex-col sm:flex-row gap-2">
-            <input id="mood-input" type="text" placeholder="Modunu veya aklındakini yaz..." class="surface-input flex-1 px-3.5 py-2.5 rounded-xl border text-xs focus:outline-none focus:ring-2 focus:ring-rose-500" />
+            <input id="mood-input" type="text" placeholder="Yeni bir mod veya aklındakini yaz..." class="surface-input flex-1 px-3.5 py-2.5 rounded-xl border text-xs focus:outline-none focus:ring-2 focus:ring-rose-500" />
             <button type="submit" class="btn-accent px-5 py-2.5 rounded-xl text-xs font-bold shrink-0">Gönder</button>
           </form>
-          <div id="mood-list" class="space-y-3 max-h-96 overflow-y-auto"></div>
+          <div id="mood-list" class="space-y-3 max-h-[32rem] overflow-y-auto"></div>
           <p id="mood-empty" class="surface-muted text-xs text-center py-6">Henüz mod paylaşımı yok.</p>
         </div>
       </section>
@@ -725,7 +725,7 @@
               </div>
               <button id="admin-mood-refresh-btn" type="button" class="btn-accent px-3.5 py-2 rounded-xl text-xs font-bold">Yenile</button>
             </div>
-            <div id="admin-mood-list" class="space-y-3 max-h-96 overflow-y-auto"></div>
+            <div id="admin-mood-list" class="space-y-3 max-h-[32rem] overflow-y-auto"></div>
             <p id="admin-mood-empty" class="surface-muted text-xs text-center py-6 hidden">Henüz mod paylaşımı bulunmuyor.</p>
           </div>
         </div>
@@ -1318,7 +1318,7 @@
       showToast("Spotify playlist eklendi!", "success");
     });
 
-    // AI ARAŞTIRMA (Gemini 3 Flash + Google Search + Gemini 3.1 Flash Lite Image)
+    // AI ARAŞTIRMA
     const GEMINI_API_KEY = "";
     const renderAiChat = () => {
       const box = document.getElementById("ai-chat-box");
@@ -1447,7 +1447,7 @@
       showToast("AI sohbeti arşive kaydedildi!", "success");
     });
 
-    // MOD BÖLÜMÜ (Gizli Yönetici Cevabı - Canlı onSnapshot)
+    // MOD BÖLÜMÜ (Gizli Yönetici Cevabı - Karşılıklı Konuşma Kutusu & Canlı onSnapshot)
     const renderUserMoodItems = (items) => {
       const list = document.getElementById("mood-list");
       const empty = document.getElementById("mood-empty");
@@ -1460,10 +1460,49 @@
       });
       items.forEach(m => {
         const card = document.createElement("div");
-        card.className = "p-3.5 rounded-2xl bg-slate-500/10 space-y-2 text-xs";
+        card.className = "p-3.5 rounded-2xl bg-slate-500/10 border space-y-2.5 text-xs";
+        card.style.borderColor = "var(--custom-border)";
         const safeText = String(m.text || "").replace(/</g, "&lt;");
         const safeReply = String(m.reply || "").replace(/</g, "&lt;");
-        card.innerHTML = `<p class="font-semibold">${safeText}</p>${m.reply ? `<div class="p-2.5 rounded-xl bg-accent-soft border border-indigo-500/20"><p class="text-[10px] font-bold text-accent mb-0.5">Asistan Yanıtı</p><p>${safeReply}</p></div>` : `<p class="text-[10px] surface-muted">Yanıt bekleniyor...</p>`}`;
+        const followUps = Array.isArray(m.followUps) ? m.followUps : [];
+        const firstReplyHtml = m.reply
+          ? `<div class="p-2.5 rounded-xl bg-accent-soft border border-indigo-500/20 mr-4"><p class="text-[10px] font-bold text-accent mb-0.5">Asistan Yanıtı</p><p>${safeReply}</p></div>`
+          : `<p class="text-[10px] surface-muted">Asistan yanıtı bekleniyor...</p>`;
+        const followHtml = followUps.map(f => {
+          const isAsst = f.from === "assistant";
+          const ft = String(f.text || "").replace(/</g, "&lt;");
+          return `<div class="p-2.5 rounded-xl ${isAsst ? "bg-accent-soft border border-indigo-500/20 mr-4" : "bg-slate-500/15 ml-4"}"><p class="text-[10px] font-bold ${isAsst ? "text-accent" : "text-rose-400"} mb-0.5">${isAsst ? "Asistan Yanıtı" : "Sen"}</p><p>${ft}</p></div>`;
+        }).join("");
+        card.innerHTML = `
+          <div class="space-y-1.5 max-h-56 overflow-y-auto pr-1">
+            <div class="p-2.5 rounded-xl bg-slate-500/15 ml-4"><p class="text-[10px] font-bold text-rose-400 mb-0.5">Sen</p><p>${safeText}</p></div>
+            ${firstReplyHtml}
+            ${followHtml}
+          </div>
+          <form class="mood-followup-form flex gap-2 pt-1">
+            <input type="text" placeholder="Bu konuya devam yaz..." class="surface-input flex-1 px-2.5 py-1.5 rounded-lg border text-xs focus:outline-none focus:ring-2 focus:ring-rose-500" />
+            <button type="submit" class="btn-accent px-3 py-1.5 rounded-lg text-[11px] font-bold shrink-0">Gönder</button>
+          </form>`;
+        card.querySelector(".mood-followup-form")?.addEventListener("submit", async (ev) => {
+          ev.preventDefault();
+          const inp = ev.target.querySelector("input");
+          const val = inp.value.trim();
+          if (!val) return;
+          inp.value = "";
+          const nextFollow = [...followUps, { from: "user", text: val, at: new Date().toISOString() }];
+          if (currentUser && !isOfflineMode && m.id) {
+            try {
+              await setDoc(doc(db, "moods", m.id), { followUps: nextFollow }, { merge: true });
+              showToast("Mesajın iletildi.", "success");
+            } catch (err) {
+              showToast("Gönderilemedi: " + (err?.message || "Hata"), "error");
+            }
+          } else {
+            m.followUps = nextFollow;
+            saveLocal();
+            renderUserMoodItems(items);
+          }
+        });
         list.appendChild(card);
       });
       empty.classList.toggle("hidden", items.length > 0);
@@ -1505,6 +1544,7 @@
         name: currentUser?.displayName || currentUser?.email || "Misafir",
         text,
         reply: "",
+        followUps: [],
         createdAt: new Date().toISOString()
       };
       if (!appData.moods) appData.moods = [];
@@ -1517,6 +1557,7 @@
             name: currentUser.displayName || currentUser.email,
             text,
             reply: "",
+            followUps: [],
             createdAt: serverTimestamp()
           });
           showToast("Mod paylaşımın iletildi.", "success");
@@ -1525,101 +1566,12 @@
         }
       } else {
         showToast("Mod paylaşımın kaydedildi.", "success");
+        renderUserMoodItems(appData.moods || []);
       }
-      loadUserMoods();
-    });
-
-    const loadAdminMoods = async () => {
-      if (!isAdminUser()) return;
-      const list = document.getElementById("admin-mood-list");
-      const empty = document.getElementById("admin-mood-empty");
-      if (!list) return;
-      if (unsubAdminMoods) { unsubAdminMoods(); unsubAdminMoods = null; }
-      if (isOfflineMode) {
-        list.innerHTML = "";
-        if (empty) {
-          empty.textContent = "Mod takibi için çevrimiçi yönetici hesabıyla giriş yapın.";
-          empty.classList.remove("hidden");
-        }
-        return;
-      }
-      try {
-        unsubAdminMoods = onSnapshot(collection(db, "moods"), (snap) => {
-          list.innerHTML = "";
-          const rows = [];
-          snap.forEach(d => rows.push({ id: d.id, ...d.data() }));
-          rows.sort((a, b) => {
-            const ta = a.createdAt?.seconds ? a.createdAt.seconds * 1000 : new Date(a.createdAt || 0).getTime();
-            const tb = b.createdAt?.seconds ? b.createdAt.seconds * 1000 : new Date(b.createdAt || 0).getTime();
-            return tb - ta;
-          });
-          if (empty) empty.classList.toggle("hidden", rows.length > 0);
-          rows.forEach(m => {
-            const card = document.createElement("div");
-            card.className = "p-3.5 rounded-xl bg-slate-500/10 border space-y-2 text-xs";
-            card.style.borderColor = "var(--custom-border)";
-            const safeName = String(m.name || m.uid || "Kullanıcı").replace(/</g, "&lt;");
-            const safeText = String(m.text || "").replace(/</g, "&lt;");
-            const safeReplyAttr = String(m.reply || "").replace(/"/g, "&quot;");
-            card.innerHTML = `
-              <div class="flex items-center justify-between">
-                <p class="font-bold text-accent">${safeName}</p>
-                <span class="text-[10px] surface-muted">${m.reply ? "✓ Yanıtlandı" : "● Yanıt Bekliyor"}</span>
-              </div>
-              <p class="leading-relaxed">${safeText}</p>
-              <div class="flex gap-2">
-                <input type="text" value="${safeReplyAttr}" placeholder="Gizli asistan yanıtı yaz..." class="surface-input flex-1 px-2.5 py-1.5 rounded-lg border text-xs" />
-                <button type="button" class="btn-accent px-3 py-1.5 rounded-lg text-[11px] font-bold">Yanıtla</button>
-              </div>`;
-            card.querySelector("button").addEventListener("click", async () => {
-              const val = card.querySelector("input").value.trim();
-              if (!val) return showToast("Lütfen bir yanıt yazın.", "error");
-              try {
-                await setDoc(doc(db, "moods", m.id), { reply: val, repliedAt: new Date().toISOString() }, { merge: true });
-                showToast("Gizli yanıt kaydedildi.", "success");
-              } catch (err) {
-                showToast("Yanıt kaydedilemedi: " + (err?.message || "Yetki hatası"), "error");
-              }
-            });
-            list.appendChild(card);
-          });
-        }, (err) => {
-          console.warn("Modlar okunamadı:", err);
-          if (empty) {
-            empty.textContent = "Mod paylaşımları şu an okunamıyor. Firestore Kuralları'na moods iznini ekleyin.";
-            empty.classList.remove("hidden");
-          }
-        });
-      } catch (err) {
-        console.warn("Modlar okunamadı:", err);
-        if (empty) {
-          empty.textContent = "Mod paylaşımları şu an okunamıyor. Firestore Kuralları'na moods iznini ekleyin.";
-          empty.classList.remove("hidden");
-        }
-      }
-    };
-    document.getElementById("admin-mood-refresh-btn")?.addEventListener("click", loadAdminMoods);
-
-    // Yönetici Alt Sekme Geçişi (3 Bölüm)
-    const switchAdminSubtab = (sub) => {
-      document.querySelectorAll(".admin-section").forEach(s => s.classList.add("hidden"));
-      document.getElementById(`admin-section-${sub}`)?.classList.remove("hidden");
-      document.querySelectorAll(".admin-subtab-btn").forEach(b => {
-        const active = b.dataset.adminSubtab === sub;
-        b.className = active
-          ? "admin-subtab-btn btn-accent py-2.5 px-3 rounded-xl text-xs font-bold transition"
-          : "admin-subtab-btn py-2.5 px-3 rounded-xl text-xs font-bold bg-slate-500/10 hover:bg-slate-500/20 transition";
-      });
-      if (sub === "users") loadAdminUsers();
-      if (sub === "messages") loadAdminPeerRooms();
-      if (sub === "moods") loadAdminMoods();
-    };
-    document.querySelectorAll(".admin-subtab-btn").forEach(btn => {
-      btn.addEventListener("click", () => switchAdminSubtab(btn.dataset.adminSubtab));
     });
 
     // MESAJLAŞMA (Sadece Yönetici ↔ Kullanıcı + @etiket İzin Sistemi)
-    let activePeerRoomId = null;
+    let activeChatCollection = "chats";
     const initChat = async () => {
       if (!currentUser || isOfflineMode) return;
       if (isAdminUser()) {
@@ -1703,7 +1655,6 @@
       }
     };
 
-    let activeChatCollection = "chats";
     const subscribeChat = (threadId, colName = "chats") => {
       activeChatThreadId = threadId;
       activeChatCollection = colName;
@@ -1738,7 +1689,6 @@
             p.textContent = m.text || "";
             bubble.appendChild(p);
           }
-          // Yönetici için @etiket mesajlarında Onayla / Reddet butonları
           if (isAdminUser() && colName === "chats" && !mine && m.mentionTag && !m.mentionStatus) {
             const act = document.createElement("div");
             act.className = "flex gap-1.5 mt-2";
@@ -1809,7 +1759,7 @@
       });
     };
 
-    document.getElementById("chat-form").addEventListener("submit", async (e) => {
+    document.getElementById("chat-form")?.addEventListener("submit", async (e) => {
       e.preventDefault();
       const input = document.getElementById("chat-input");
       const text = input.value.trim();
@@ -1835,12 +1785,12 @@
       stickerGrid.appendChild(b);
     });
 
-    document.getElementById("chat-emoji-btn").addEventListener("click", (e) => {
+    document.getElementById("chat-emoji-btn")?.addEventListener("click", (e) => {
       e.preventDefault();
       e.stopPropagation();
       document.getElementById("chat-sticker-panel").classList.toggle("hidden");
     });
-    document.getElementById("chat-sticker-close").addEventListener("click", (e) => {
+    document.getElementById("chat-sticker-close")?.addEventListener("click", (e) => {
       e.preventDefault();
       e.stopPropagation();
       document.getElementById("chat-sticker-panel").classList.add("hidden");
@@ -1853,7 +1803,7 @@
       chatCamStream = null;
       document.getElementById("chat-camera-modal").classList.add("hidden");
     };
-    document.getElementById("chat-camera-btn").addEventListener("click", async (e) => {
+    document.getElementById("chat-camera-btn")?.addEventListener("click", async (e) => {
       e.preventDefault();
       e.stopPropagation();
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -1867,12 +1817,12 @@
         showToast("Kamera açılamadı: " + (err?.message || "İzin reddedildi."), "error");
       }
     });
-    document.getElementById("chat-camera-close").addEventListener("click", (e) => {
+    document.getElementById("chat-camera-close")?.addEventListener("click", (e) => {
       e.preventDefault();
       e.stopPropagation();
       closeChatCamera();
     });
-    document.getElementById("chat-camera-capture").addEventListener("click", async (e) => {
+    document.getElementById("chat-camera-capture")?.addEventListener("click", async (e) => {
       e.preventDefault();
       e.stopPropagation();
       const video = document.getElementById("chat-camera-video");
@@ -1887,7 +1837,7 @@
     });
 
     // Galeriden Fotoğraf / Video Gönderme
-    document.getElementById("chat-file-input").addEventListener("change", (e) => {
+    document.getElementById("chat-file-input")?.addEventListener("change", (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
       if (file.size > 900 * 1024) {
@@ -1904,7 +1854,7 @@
       e.target.value = "";
     });
 
-    document.getElementById("grant-media-perm-btn").addEventListener("click", async (e) => {
+    document.getElementById("grant-media-perm-btn")?.addEventListener("click", async (e) => {
       e.preventDefault();
       e.stopPropagation();
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -2018,27 +1968,27 @@
       }
     };
 
-    document.getElementById("perm-location-btn").addEventListener("click", (e) => {
+    document.getElementById("perm-location-btn")?.addEventListener("click", (e) => {
       e.preventDefault();
       e.stopPropagation();
       requestLocationPerm();
     });
-    document.getElementById("perm-camera-btn").addEventListener("click", (e) => {
+    document.getElementById("perm-camera-btn")?.addEventListener("click", (e) => {
       e.preventDefault();
       e.stopPropagation();
       requestCameraPerm();
     });
-    document.getElementById("perm-mic-btn").addEventListener("click", (e) => {
+    document.getElementById("perm-mic-btn")?.addEventListener("click", (e) => {
       e.preventDefault();
       e.stopPropagation();
       requestMicPerm();
     });
-    document.getElementById("perm-notif-btn").addEventListener("click", (e) => {
+    document.getElementById("perm-notif-btn")?.addEventListener("click", (e) => {
       e.preventDefault();
       e.stopPropagation();
       requestNotifPerm();
     });
-    document.getElementById("perm-all-btn").addEventListener("click", async (e) => {
+    document.getElementById("perm-all-btn")?.addEventListener("click", async (e) => {
       e.preventDefault();
       e.stopPropagation();
       requestLocationPerm();
@@ -2112,14 +2062,121 @@
       document.getElementById("admin-user-detail").classList.add("hidden");
     });
 
+    // YÖNETİCİ: KULLANICI MOD TAKİBİ (Karşılıklı Konuşma Kutusu - Canlı onSnapshot)
+    const loadAdminMoods = async () => {
+      if (!isAdminUser()) return;
+      const list = document.getElementById("admin-mood-list");
+      const empty = document.getElementById("admin-mood-empty");
+      if (!list) return;
+      if (unsubAdminMoods) { unsubAdminMoods(); unsubAdminMoods = null; }
+      if (isOfflineMode) {
+        list.innerHTML = "";
+        if (empty) {
+          empty.textContent = "Mod takibi için çevrimiçi yönetici hesabıyla giriş yapın.";
+          empty.classList.remove("hidden");
+        }
+        return;
+      }
+      try {
+        unsubAdminMoods = onSnapshot(collection(db, "moods"), (snap) => {
+          list.innerHTML = "";
+          const rows = [];
+          snap.forEach(d => rows.push({ id: d.id, ...d.data() }));
+          rows.sort((a, b) => {
+            const ta = a.createdAt?.seconds ? a.createdAt.seconds * 1000 : new Date(a.createdAt || 0).getTime();
+            const tb = b.createdAt?.seconds ? b.createdAt.seconds * 1000 : new Date(b.createdAt || 0).getTime();
+            return tb - ta;
+          });
+          if (empty) empty.classList.toggle("hidden", rows.length > 0);
+          rows.forEach(m => {
+            const card = document.createElement("div");
+            card.className = "p-3.5 rounded-xl bg-slate-500/10 border space-y-2.5 text-xs";
+            card.style.borderColor = "var(--custom-border)";
+            const safeName = String(m.name || m.uid || "Kullanıcı").replace(/</g, "&lt;");
+            const safeText = String(m.text || "").replace(/</g, "&lt;");
+            const followUps = Array.isArray(m.followUps) ? m.followUps : [];
+            const firstReplyHtml = m.reply
+              ? `<div class="p-2 rounded-lg bg-accent-soft border border-indigo-500/20 ml-4"><span class="text-[10px] font-bold text-accent block">Asistan (Sen)</span>${String(m.reply).replace(/</g, "&lt;")}</div>`
+              : "";
+            const followHtml = followUps.map(f => {
+              const isAsst = f.from === "assistant";
+              const ft = String(f.text || "").replace(/</g, "&lt;");
+              return `<div class="p-2 rounded-lg ${isAsst ? "bg-accent-soft border border-indigo-500/20 ml-4" : "bg-slate-500/15 mr-4"}"><span class="text-[10px] font-bold ${isAsst ? "text-accent" : "text-rose-400"} block">${isAsst ? "Asistan (Sen)" : safeName}</span>${ft}</div>`;
+            }).join("");
+            card.innerHTML = `
+              <div class="flex items-center justify-between">
+                <p class="font-bold text-accent">${safeName}</p>
+                <span class="text-[10px] surface-muted">${(m.reply || followUps.length) ? "✓ Konuşma Aktif" : "● Yanıt Bekliyor"}</span>
+              </div>
+              <div class="space-y-1.5 max-h-48 overflow-y-auto pr-1">
+                <div class="p-2 rounded-lg bg-slate-500/15 mr-4"><span class="text-[10px] font-bold text-rose-400 block">${safeName}</span>${safeText}</div>
+                ${firstReplyHtml}
+                ${followHtml}
+              </div>
+              <div class="flex gap-2">
+                <input type="text" placeholder="Gizli asistan yanıtı yaz..." class="surface-input flex-1 px-2.5 py-1.5 rounded-lg border text-xs" />
+                <button type="button" class="btn-accent px-3 py-1.5 rounded-lg text-[11px] font-bold shrink-0">Gönder</button>
+              </div>`;
+            card.querySelector("button").addEventListener("click", async () => {
+              const inp = card.querySelector("input");
+              const val = inp.value.trim();
+              if (!val) return showToast("Lütfen bir yanıt yazın.", "error");
+              inp.value = "";
+              try {
+                if (!m.reply) {
+                  await setDoc(doc(db, "moods", m.id), { reply: val, repliedAt: new Date().toISOString() }, { merge: true });
+                } else {
+                  const nextFollow = [...followUps, { from: "assistant", text: val, at: new Date().toISOString() }];
+                  await setDoc(doc(db, "moods", m.id), { followUps: nextFollow, repliedAt: new Date().toISOString() }, { merge: true });
+                }
+                showToast("Gizli yanıt kaydedildi.", "success");
+              } catch (err) {
+                showToast("Yanıt kaydedilemedi: " + (err?.message || "Yetki hatası"), "error");
+              }
+            });
+            list.appendChild(card);
+          });
+        }, (err) => {
+          console.warn("Modlar okunamadı:", err);
+          if (empty) {
+            empty.textContent = "Mod paylaşımları şu an okunamıyor. Firestore Kuralları'na moods iznini ekleyin.";
+            empty.classList.remove("hidden");
+          }
+        });
+      } catch (err) {
+        console.warn("Modlar okunamadı:", err);
+      }
+    };
+    document.getElementById("admin-mood-refresh-btn")?.addEventListener("click", loadAdminMoods);
+
+    // Yönetici Alt Sekme Geçişi (3 Bölüm)
+    const switchAdminSubtab = (sub) => {
+      document.querySelectorAll(".admin-section").forEach(s => s.classList.add("hidden"));
+      document.getElementById(`admin-section-${sub}`)?.classList.remove("hidden");
+      document.querySelectorAll(".admin-subtab-btn").forEach(b => {
+        const active = b.dataset.adminSubtab === sub;
+        b.className = active
+          ? "admin-subtab-btn btn-accent py-2.5 px-3 rounded-xl text-xs font-bold transition"
+          : "admin-subtab-btn py-2.5 px-3 rounded-xl text-xs font-bold bg-slate-500/10 hover:bg-slate-500/20 transition";
+      });
+      if (sub === "users") loadAdminUsers();
+      if (sub === "messages") loadAdminPeerRooms();
+      if (sub === "moods") loadAdminMoods();
+    };
+    document.querySelectorAll(".admin-subtab-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchAdminSubtab(btn.dataset.adminSubtab));
+    });
+
     // YÖNETİCİ: KULLANICI MESAJLAŞMALARI (Gizli İzleme)
     const loadAdminPeerRooms = async () => {
       if (!isAdminUser() || isOfflineMode) return;
       const grid = document.getElementById("admin-peer-rooms-grid");
+      const empty = document.getElementById("admin-peer-empty");
       if (!grid) return;
       grid.innerHTML = "";
       try {
         const snap = await getDocs(collection(db, "peer_rooms"));
+        if (empty) empty.classList.toggle("hidden", !snap.empty);
         snap.forEach(d => {
           const r = d.data();
           const btn = document.createElement("button");
