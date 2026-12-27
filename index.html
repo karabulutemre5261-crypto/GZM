@@ -56,23 +56,6 @@
     .bg-accent-soft { background-color: color-mix(in srgb, var(--primary) 16%, transparent); }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-    /* Eğlenceli Hava Durumu Karakter Animasyonları */
-    @keyframes wiggle-dance { 0%, 100% { transform: rotate(-6deg) scale(1); } 50% { transform: rotate(6deg) scale(1.07); } }
-    @keyframes bounce-happy { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
-    @keyframes wind-fly {
-      0%, 100% { transform: translate(0px, 0px) rotate(16deg); }
-      25% { transform: translate(8px, -10px) rotate(32deg); }
-      50% { transform: translate(14px, -4px) rotate(22deg); }
-      75% { transform: translate(6px, -12px) rotate(38deg); }
-    }
-    @keyframes wind-streak { 0% { transform: translateX(-25px); opacity: 0; } 50% { opacity: 0.9; } 100% { transform: translateX(35px); opacity: 0; } }
-    @keyframes rain-drop { 0% { transform: translateY(-6px); opacity: 0; } 50% { opacity: 1; } 100% { transform: translateY(16px); opacity: 0; } }
-    .animate-dance { animation: wiggle-dance 2.2s ease-in-out infinite; transform-origin: center; }
-    .animate-happy { animation: bounce-happy 1.8s ease-in-out infinite; }
-    .animate-wind-fly { animation: wind-fly 1.5s ease-in-out infinite; transform-origin: center; }
-    .wind-line { animation: wind-streak 0.9s linear infinite; }
-    .rain-line { animation: rain-drop 0.9s linear infinite; }
   </style>
 </head>
 <body class="min-h-screen antialiased">
@@ -91,6 +74,7 @@
         <p class="surface-muted text-sm">Kişisel Gelişim, Takvim ve Planlama Asistanı</p>
       </div>
 
+      <!-- Giriş / Kayıt Sekmeleri -->
       <div class="grid grid-cols-2 gap-1 p-1 rounded-2xl bg-slate-500/10">
         <button id="auth-tab-login" type="button" class="btn-accent py-2 rounded-xl text-xs font-bold transition">Giriş Yap</button>
         <button id="auth-tab-register" type="button" class="py-2 rounded-xl text-xs font-bold surface-muted transition">Kayıt Ol</button>
@@ -131,7 +115,7 @@
 
   <!-- ANA UYGULAMA -->
   <div id="app-screen" class="hidden min-h-screen flex flex-col">
-    <!-- SADE ÜST ÇUBUK (Sadece Sol Üst 3 Çizgi Menü + Saat + Küçük Mesaj/Durum) -->
+    <!-- Üst Çubuk -->
     <header class="sticky top-0 z-40 surface-card border-b backdrop-blur-md">
       <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
         <div class="flex items-center gap-3">
@@ -145,12 +129,14 @@
           </div>
         </div>
         <div class="flex items-center gap-2">
+          <!-- Canlı Saat & Tarih -->
           <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-500/10 text-xs font-semibold tabular-nums">
             <i data-lucide="clock" class="w-3.5 h-3.5 text-accent"></i>
             <span id="live-clock">--:--:--</span>
             <span class="surface-muted">|</span>
             <span id="live-date-short">--.--.----</span>
           </div>
+          <!-- Dikkat Dağıtmayan Küçük Mesajlaşma Butonu -->
           <button id="header-chat-btn" type="button" class="relative p-2 rounded-xl bg-slate-500/10 hover:bg-accent-soft hover:text-accent transition" title="Mesajlar">
             <i data-lucide="message-circle" class="w-4 h-4"></i>
             <span id="chat-unread-dot" class="hidden absolute top-1 right-1 w-2 h-2 rounded-full bg-rose-500"></span>
@@ -163,11 +149,11 @@
       </div>
     </header>
 
-    <!-- HİZALI YAN MENÜ (SOL ÜST 3 ÇİZGİ) -->
+    <!-- Yan Menü (Drawer) -->
     <div id="drawer-overlay" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm"></div>
-    <aside id="drawer-panel" class="fixed top-0 left-0 bottom-0 z-50 w-72 surface-card border-r p-4 flex flex-col justify-between -translate-x-full transition-transform duration-200 overflow-y-auto">
-      <div class="space-y-4">
-        <div class="flex items-center justify-between pb-3 border-b" style="border-color: var(--custom-border);">
+    <aside id="drawer-panel" class="fixed top-0 left-0 bottom-0 z-50 w-72 surface-card border-r p-5 flex flex-col justify-between -translate-x-full transition-transform duration-200">
+      <div class="space-y-6">
+        <div class="flex items-center justify-between">
           <div class="flex items-center gap-2.5">
             <div class="w-9 h-9 rounded-xl btn-accent flex items-center justify-center">
               <i data-lucide="sparkles" class="w-5 h-5"></i>
@@ -183,53 +169,37 @@
         </div>
 
         <nav class="space-y-1">
-          <button type="button" data-tab="plan" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition bg-accent-soft text-accent">
-            <span class="w-5 flex justify-center"><i data-lucide="calendar-check" class="w-4 h-4"></i></span>
-            <span class="flex-1 text-left">Günlük Plan</span>
+          <button type="button" data-tab="plan" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition bg-accent-soft text-accent">
+            <i data-lucide="calendar-check" class="w-4 h-4"></i><span>Günlük Plan</span>
           </button>
-          <button type="button" data-tab="goals" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition">
-            <span class="w-5 flex justify-center"><i data-lucide="target" class="w-4 h-4"></i></span>
-            <span class="flex-1 text-left">Hedefim</span>
+          <button type="button" data-tab="goals" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+            <i data-lucide="target" class="w-4 h-4"></i><span>Hedefim</span>
           </button>
-          <button type="button" data-tab="research" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition">
-            <span class="w-5 flex justify-center"><i data-lucide="brain" class="w-4 h-4"></i></span>
-            <span class="flex-1 text-left">AI Araştırma</span>
-            <span id="nav-research-badge" class="px-2 py-0.5 text-[10px] rounded-full bg-accent-soft text-accent font-bold">0</span>
+          <button type="button" data-tab="archive" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+            <i data-lucide="archive" class="w-4 h-4"></i><span>Geçmiş (Arşiv)</span>
           </button>
-          <button type="button" data-tab="mood" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition">
-            <span class="w-5 flex justify-center"><i data-lucide="smile" class="w-4 h-4"></i></span>
-            <span class="flex-1 text-left">Mod Sohbeti</span>
+          <button type="button" data-tab="instrument" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+            <i data-lucide="music" class="w-4 h-4"></i><span>Enstrüman &amp; Müzik</span>
           </button>
-          <button type="button" data-tab="journal" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition">
-            <span class="w-5 flex justify-center"><i data-lucide="book-open" class="w-4 h-4"></i></span>
-            <span class="flex-1 text-left">Bugün Yaz, Yarın Unut</span>
+          <button type="button" data-tab="ai" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+            <i data-lucide="sparkles" class="w-4 h-4"></i><span>AI Araştırma</span>
           </button>
-          <button type="button" data-tab="archive" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition">
-            <span class="w-5 flex justify-center"><i data-lucide="archive" class="w-4 h-4"></i></span>
-            <span class="flex-1 text-left">Geçmiş (Arşiv)</span>
+          <button type="button" data-tab="mood" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+            <i data-lucide="heart-handshake" class="w-4 h-4"></i><span>Mod</span>
           </button>
-          <button type="button" data-tab="instrument" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition">
-            <span class="w-5 flex justify-center"><i data-lucide="music" class="w-4 h-4"></i></span>
-            <span class="flex-1 text-left">Müzik &amp; Enstrüman</span>
+          <button type="button" data-tab="messages" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+            <i data-lucide="message-square" class="w-4 h-4"></i><span>Mesajlar</span>
           </button>
-          <button type="button" data-tab="messages" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition">
-            <span class="w-5 flex justify-center"><i data-lucide="message-square" class="w-4 h-4"></i></span>
-            <span class="flex-1 text-left">Mesajlar</span>
+          <button type="button" data-tab="settings" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+            <i data-lucide="settings" class="w-4 h-4"></i><span>Ayarlar</span>
           </button>
-          <button type="button" data-tab="settings" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition">
-            <span class="w-5 flex justify-center"><i data-lucide="settings" class="w-4 h-4"></i></span>
-            <span class="flex-1 text-left">Ayarlar</span>
+          <button id="drawer-nav-admin" type="button" data-tab="admin" class="nav-item hidden w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-amber-500 transition">
+            <i data-lucide="shield" class="w-4 h-4"></i><span>Yönetici Paneli</span>
           </button>
-          <div class="pt-2 mt-2 border-t" style="border-color: var(--custom-border);">
-            <button id="drawer-nav-admin" type="button" data-tab="admin" class="nav-item hidden w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-amber-500 transition">
-              <span class="w-5 flex justify-center"><i data-lucide="shield" class="w-4 h-4"></i></span>
-              <span class="flex-1 text-left">Yönetici Paneli</span>
-            </button>
-          </div>
         </nav>
       </div>
 
-      <div class="space-y-3 pt-4 border-t mt-4" style="border-color: var(--custom-border);">
+      <div class="space-y-3 pt-4 border-t" style="border-color: var(--custom-border);">
         <div class="px-2">
           <p id="user-display-name" class="text-xs font-bold truncate">Misafir Kullanıcı</p>
           <p id="user-display-email" class="text-[11px] surface-muted truncate">Yerel Mod</p>
@@ -250,7 +220,7 @@
             <div>
               <p id="greeting-subtitle" class="text-white/80 text-xs font-semibold uppercase tracking-wider mb-1">Hoş geldin</p>
               <h3 class="text-xl sm:text-2xl font-extrabold tracking-tight">Bugünkü Odak Planın</h3>
-              <p class="text-white/85 text-sm mt-1">Hedeflerini müsait saat aralığıyla ekle, AI otomatik araştırsın ve saatinde uyarsın.</p>
+              <p class="text-white/85 text-sm mt-1">Görevlerini ekle, yaptıkça tik at, takvimden özel günleri takip et.</p>
             </div>
             <div class="flex flex-col items-start sm:items-end gap-1.5">
               <div class="flex items-center gap-2 text-xs font-bold bg-white/15 backdrop-blur-sm px-3.5 py-2 rounded-xl tabular-nums">
@@ -259,55 +229,7 @@
                 <span>•</span>
                 <span id="hero-date">--</span>
               </div>
-              <span class="text-[11px] text-white/80">Otomatik Arşiv Saati: <strong id="hero-archive-time">23:59</strong></span>
-            </div>
-          </div>
-        </div>
-
-        <!-- EĞLENCELİ HAVA DURUMU SAHNESİ + RUH HALİ (MOD) SEÇİCİ -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <!-- Canlı Konum & Eğlenceli Karakterli Hava Durumu Kutusu -->
-          <div class="lg:col-span-6 surface-card border rounded-2xl p-4 shadow-sm flex items-center justify-between gap-3 overflow-hidden">
-            <div class="space-y-1">
-              <div class="flex items-center gap-1.5 text-xs font-bold text-accent">
-                <span>📍</span>
-                <span id="weather-city">Konum alınıyor...</span>
-              </div>
-              <div class="flex items-baseline gap-2">
-                <span id="weather-temp" class="text-3xl font-extrabold">--°C</span>
-                <span id="weather-desc" class="text-xs font-semibold surface-muted">Yükleniyor</span>
-              </div>
-              <p id="weather-tip" class="text-xs surface-muted">Hava durumuna göre eğlenceli sahne hazırlanıyor...</p>
-            </div>
-            <div id="weather-anim-box" class="w-24 h-24 shrink-0 flex items-center justify-center rounded-2xl bg-slate-500/10"></div>
-          </div>
-
-          <!-- Ruh Hali (Mod) Seçici Kartı -->
-          <div class="lg:col-span-6 surface-card border rounded-2xl p-4 shadow-sm flex flex-col justify-between space-y-3">
-            <div class="flex items-center justify-between">
-              <div>
-                <h4 class="text-sm font-bold">Bugün Modun Nasıl?</h4>
-                <p class="text-[11px] surface-muted">Modunu seç, AI koçunla sınırsız sohbet et.</p>
-              </div>
-              <button type="button" data-tab="mood" class="text-xs font-bold text-accent hover:underline">Mod Sohbeti →</button>
-            </div>
-            <div class="grid grid-cols-4 gap-2">
-              <button type="button" onclick="window.selectMood('Modum Düşük', '😔')" class="p-2.5 rounded-xl bg-slate-500/10 hover:bg-accent-soft transition text-center">
-                <div class="text-xl">😔</div>
-                <div class="text-[11px] font-semibold mt-0.5">Düşük</div>
-              </button>
-              <button type="button" onclick="window.selectMood('Mutluyum', '😄')" class="p-2.5 rounded-xl bg-slate-500/10 hover:bg-accent-soft transition text-center">
-                <div class="text-xl">😄</div>
-                <div class="text-[11px] font-semibold mt-0.5">Mutlu</div>
-              </button>
-              <button type="button" onclick="window.selectMood('Yorgunum', '😴')" class="p-2.5 rounded-xl bg-slate-500/10 hover:bg-accent-soft transition text-center">
-                <div class="text-xl">😴</div>
-                <div class="text-[11px] font-semibold mt-0.5">Yorgun</div>
-              </button>
-              <button type="button" onclick="window.selectMood('Stresliyim', '🤯')" class="p-2.5 rounded-xl bg-slate-500/10 hover:bg-accent-soft transition text-center">
-                <div class="text-xl">🤯</div>
-                <div class="text-[11px] font-semibold mt-0.5">Stresli</div>
-              </button>
+              <span class="text-[11px] text-white/80">Otomatik Kayıt Aktif</span>
             </div>
           </div>
         </div>
@@ -332,9 +254,9 @@
           </div>
         </div>
 
-        <!-- Takvim & Özel Günler + Günlük Hedefler (Tik Listesi & Otomatik AI Araştırma) -->
+        <!-- Güncel Takvim & Özel Günler + Yaptıklarım (Tik Listesi) -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <!-- Sol: İnteraktif Gün-Ay-Yıl Takvimi -->
+          <!-- Sol: İnteraktif Takvim -->
           <div class="lg:col-span-5 surface-card border rounded-2xl p-5 shadow-sm space-y-4">
             <div class="flex items-center justify-between">
               <div>
@@ -366,36 +288,26 @@
             </form>
           </div>
 
-          <!-- Sağ: Günlük Hedeflerim (Tik Listesi + Müsait Saat + AI Araştırma) -->
+          <!-- Sağ: Yaptıklarım (Tik Listesi) -->
           <div class="lg:col-span-7 surface-card border rounded-2xl p-5 shadow-sm space-y-4 flex flex-col">
-            <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center justify-between gap-2">
               <div>
-                <h4 class="font-bold text-base">Günlük Hedeflerim (Tik Listesi)</h4>
+                <h4 class="font-bold text-base">Yaptıklarım (Tik Listesi)</h4>
                 <p id="gzm-check-stats" class="text-xs surface-muted">0 / 0 Tamamlandı (%0)</p>
               </div>
               <button id="gzm-archive-done-btn" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-500 text-xs font-bold hover:bg-emerald-500/25 transition">
-                Arşive Aktar (Tik = Tamamlandı)
+                Tamamlananları Arşivle
               </button>
             </div>
             <div class="w-full h-2 rounded-full bg-slate-500/15 overflow-hidden">
               <div id="gzm-check-progress" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%;"></div>
             </div>
-            <form id="gzm-check-form" class="space-y-2">
-              <input id="gzm-check-input" type="text" placeholder="Örn: YDS 5 kelime öğren veya Şınav antrenmanı..." class="surface-input w-full px-3.5 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                <div>
-                  <label class="block text-[10px] font-semibold surface-muted mb-1">Müsait Başlangıç Saati</label>
-                  <input id="gzm-start-time" type="time" value="15:00" class="surface-input w-full px-3 py-2 rounded-xl border text-xs font-semibold" />
-                </div>
-                <div>
-                  <label class="block text-[10px] font-semibold surface-muted mb-1">Müsait Bitiş Saati</label>
-                  <input id="gzm-end-time" type="time" value="16:00" class="surface-input w-full px-3 py-2 rounded-xl border text-xs font-semibold" />
-                </div>
-                <button type="submit" class="btn-accent self-end w-full py-2.5 px-4 rounded-xl text-xs font-bold shrink-0">Ekle &amp; AI Araştır</button>
-              </div>
+            <form id="gzm-check-form" class="flex gap-2">
+              <input id="gzm-check-input" type="text" placeholder="Bugün yapacağın bir şey yaz..." class="surface-input flex-1 px-3.5 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <button type="submit" class="btn-accent px-4 py-2.5 rounded-xl text-xs font-bold shrink-0">Ekle</button>
             </form>
             <ul id="gzm-check-list" class="space-y-2 max-h-80 overflow-y-auto pr-1 flex-1"></ul>
-            <p id="gzm-check-empty" class="surface-muted text-xs text-center py-4">Henüz görev eklenmedi. Eklediğin an AI Araştırma sayfasına iletilir ve internetten araştırılır.</p>
+            <p id="gzm-check-empty" class="surface-muted text-xs text-center py-4">Henüz görev eklenmedi. Yukarıdan yeni bir madde ekleyip yaptıkça tik atabilirsin.</p>
           </div>
         </div>
 
@@ -435,120 +347,23 @@
         </div>
       </section>
 
-      <!-- SEKME 2.5: AI ARAŞTIRMA & ÇALIŞMA MERKEZİ -->
-      <section id="tab-research" class="tab-section hidden space-y-5">
-        <div class="surface-card border rounded-2xl p-5 shadow-sm space-y-2">
-          <h3 class="text-lg font-extrabold">🧠 AI Otomatik Araştırma &amp; Görsel Destek</h3>
-          <p class="surface-muted text-xs">Günlük Plan'a yazdığın hedefler buraya aktarılır; internetten dümdüz okunaklı harf ve sayılarla araştırılır, görseli çizilir ve müsait başlangıç saatinde bildirim verir.</p>
-        </div>
-        <div id="research-cards-list" class="space-y-4"></div>
-        <p id="research-empty" class="surface-muted text-xs text-center py-8">Henüz araştırılmış günlük hedef bulunmuyor.</p>
-      </section>
-
-      <!-- SEKME 2.6: MOD & RUH HALİ SOHBETİ (SINIRSIZ CANLI GEMİNİ) -->
-      <section id="tab-mood" class="tab-section hidden space-y-5">
-        <div class="surface-card border rounded-2xl p-5 shadow-sm space-y-4">
-          <div class="flex items-center justify-between border-b pb-3" style="border-color: var(--custom-border);">
-            <div>
-              <p class="text-[11px] surface-muted">Seçili Ruh Halin</p>
-              <h3 id="active-mood-title" class="text-lg font-extrabold text-accent">😔 Modum Düşük</h3>
-            </div>
-            <span id="active-mood-emoji" class="text-3xl">😔</span>
-          </div>
-          <div class="flex flex-wrap gap-1.5">
-            <button type="button" onclick="window.quickMoodPrompt('Sınav ve ders temposu beni bunalttı, nereden başlayacağımı bilmiyorum.')" class="px-2.5 py-1 rounded-xl bg-slate-500/10 hover:bg-accent-soft text-xs font-semibold">📚 Ders Stresi</button>
-            <button type="button" onclick="window.quickMoodPrompt('Bugün enerjim çok düşük ve hiçbir şey yapasım yok.')" class="px-2.5 py-1 rounded-xl bg-slate-500/10 hover:bg-accent-soft text-xs font-semibold">🔋 Enerji Düşüklüğü</button>
-            <button type="button" onclick="window.quickMoodPrompt('Bugün çok mutluyum, bu enerjimi nasıl en iyi şekilde değerlendirebilirim?')" class="px-2.5 py-1 rounded-xl bg-slate-500/10 hover:bg-accent-soft text-xs font-semibold">✨ Enerjimi Değerlendir</button>
-          </div>
-          <div id="mood-chat-box" class="h-72 overflow-y-auto p-3.5 rounded-2xl bg-slate-500/5 border space-y-3" style="border-color: var(--custom-border);">
-            <div class="p-3 rounded-2xl surface-card border text-xs leading-relaxed max-w-[85%]">
-              Merhaba! Şu anki modunu ve sebebini anlatabilirsin. Her seferinde farklı, senin durumuna ve bulunduğun hava durumuna özel fikirlerle sohbet edebiliriz.
-            </div>
-          </div>
-          <form id="mood-chat-form" class="flex gap-2">
-            <input id="mood-chat-input" type="text" placeholder="Neden bu moddasın? Benimle dertleş veya fikir iste..." class="surface-input flex-1 px-3.5 py-2.5 rounded-xl border text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-            <button type="submit" class="btn-accent px-4 py-2.5 rounded-xl text-xs font-bold shrink-0">Gönder</button>
-          </form>
-        </div>
-      </section>
-
-      <!-- SEKME 2.7: BUGÜN YAZ, YARIN UNUT (AI'SIZ GÜNLÜK) -->
-      <section id="tab-journal" class="tab-section hidden space-y-5">
-        <div class="surface-card border rounded-2xl p-5 shadow-sm space-y-4">
-          <div class="flex items-center justify-between">
-            <div>
-              <h3 class="text-lg font-extrabold">📓 Bugün Yaz, Yarın Unut</h3>
-              <p class="surface-muted text-xs">Yapay zeka müdahalesi yoktur. İçinden geçenleri yaz; yarın kendi arşivinde karşına çıkmaz.</p>
-            </div>
-            <span class="px-2.5 py-1 rounded-xl bg-slate-500/10 text-[11px] font-bold">🔒 AI'sız Alan</span>
-          </div>
-          <form id="journal-form" class="space-y-3">
-            <textarea id="journal-input" rows="5" placeholder="Bugün yaz, yarın unut... Düşüncelerini noktası virgülüne kadar buraya bırak." class="surface-input w-full p-3.5 rounded-2xl border text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
-            <button type="submit" class="btn-accent w-full py-2.5 rounded-xl text-xs font-bold">✍️ Günlüğe Kaydet</button>
-          </form>
-          <div class="space-y-2 pt-2">
-            <p class="text-xs font-bold surface-muted">Bugünkü Notların</p>
-            <ul id="journal-today-list" class="space-y-2"></ul>
-          </div>
-        </div>
-      </section>
-
       <!-- SEKME 3: GEÇMİŞ (ARŞİV) -->
       <section id="tab-archive" class="tab-section hidden space-y-5">
         <div class="surface-card border rounded-2xl p-5 shadow-sm space-y-4">
           <div class="flex items-center justify-between gap-2">
             <div>
               <h3 class="text-lg font-extrabold">Geçmiş (Arşiv)</h3>
-              <p class="surface-muted text-xs">Belirlediğin arşiv saatinde (<span id="archive-time-label" class="text-accent font-bold">23:59</span>) tik atılanlar Tamamlandı, atılmayanlar Tamamlanamadı olarak kaydedilir.</p>
+              <p class="surface-muted text-xs">Tamamlayıp arşivlediğin görevlerin geçmişi.</p>
             </div>
             <button id="clear-archive-btn" type="button" class="px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-500 text-xs font-bold">Temizle</button>
           </div>
-          <ul id="archive-list" class="space-y-2.5"></ul>
+          <ul id="archive-list" class="space-y-2"></ul>
           <p id="archive-empty" class="surface-muted text-xs text-center py-6">Arşivde henüz kayıt yok.</p>
         </div>
       </section>
 
-      <!-- SEKME 4: MÜZİK & ENSTRÜMAN -->
+      <!-- SEKME 4: ENSTRÜMAN & AKOR -->
       <section id="tab-instrument" class="tab-section hidden space-y-5">
-        <!-- Arka Plan Odak & Spor Müzik İstasyonu -->
-        <div class="surface-card border rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-              <h3 class="text-lg font-extrabold">🎧 Odak, Kitap &amp; Spor Müzikleri</h3>
-              <p class="surface-muted text-xs">Spor için gaza getirici ritimler, ders/kitap için odak müzikleri ve cihazından MP3 ekleme.</p>
-            </div>
-            <div class="flex items-center gap-2">
-              <label class="cursor-pointer btn-accent px-3.5 py-2 rounded-xl text-xs font-bold">
-                📁 Müzik Seç
-                <input id="custom-audio-input" type="file" accept="audio/*" multiple class="hidden" />
-              </label>
-              <button id="stop-bg-music-btn" type="button" class="px-3 py-2 rounded-xl bg-rose-500/15 text-rose-500 text-xs font-bold">⏹ Durdur</button>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-            <button type="button" onclick="window.playBgMusic('phonk', '🔥 Spor: 140 BPM Adrenalin & Bass')" class="p-3 rounded-xl bg-slate-500/10 hover:bg-accent-soft text-left transition">
-              <p class="text-xs font-extrabold">🏋️ Spor: Adrenalin</p>
-              <p class="text-[11px] surface-muted mt-0.5">140 BPM gaza getirici bass</p>
-            </button>
-            <button type="button" onclick="window.playBgMusic('hiit', '⚡ Spor: 128 BPM HIIT Tempo')" class="p-3 rounded-xl bg-slate-500/10 hover:bg-accent-soft text-left transition">
-              <p class="text-xs font-extrabold">🏃 Spor: HIIT Tempo</p>
-              <p class="text-[11px] surface-muted mt-0.5">Yüksek nabızlı kardiyo ritmi</p>
-            </button>
-            <button type="button" onclick="window.playBgMusic('study', '🧠 Ders: Derin Konsantrasyon')" class="p-3 rounded-xl bg-slate-500/10 hover:bg-accent-soft text-left transition">
-              <p class="text-xs font-extrabold">✍️ Ders Çalışma</p>
-              <p class="text-[11px] surface-muted mt-0.5">Odak artırıcı akıcı armoni</p>
-            </button>
-            <button type="button" onclick="window.playBgMusic('book', '📖 Kitap: Sakin Piyano')" class="p-3 rounded-xl bg-slate-500/10 hover:bg-accent-soft text-left transition">
-              <p class="text-xs font-extrabold">📖 Kitap Okuma</p>
-              <p class="text-[11px] surface-muted mt-0.5">Huzurlu okuma ambiyansı</p>
-            </button>
-          </div>
-          <p id="bg-music-now" class="text-xs font-semibold text-accent">Şu an çalan: Seçilmedi</p>
-          <div id="custom-tracks-list" class="space-y-1.5"></div>
-          <audio id="bg-html-audio" loop class="hidden"></audio>
-        </div>
-
         <div class="surface-card border rounded-2xl p-5 sm:p-6 shadow-sm space-y-5">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
@@ -597,6 +412,68 @@
             <div id="tuner-strings-row" class="flex flex-wrap gap-2"></div>
           </div>
         </div>
+
+        <!-- Spotify Müzik & Playlist Bölümü -->
+        <div class="surface-card border rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+          <div>
+            <h3 class="text-lg font-extrabold flex items-center gap-2">
+              <i data-lucide="disc-3" class="w-5 h-5 text-emerald-500"></i>
+              Spotify Playlist &amp; Müzik
+            </h3>
+            <p class="surface-muted text-xs">Spotify çalma listesi veya şarkı bağlantısını yapıştır, doğrudan uygulama içinde dinle.</p>
+          </div>
+          <form id="spotify-form" class="flex flex-col sm:flex-row gap-2">
+            <input id="spotify-url-input" type="url" placeholder="https://open.spotify.com/playlist/..." class="surface-input flex-1 px-3.5 py-2.5 rounded-xl border text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <button type="submit" class="px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold shrink-0 hover:bg-emerald-500 transition">Playlist Ekle</button>
+          </form>
+          <div id="spotify-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+          <p id="spotify-empty" class="surface-muted text-xs text-center py-3">Henüz Spotify playlist eklenmedi.</p>
+        </div>
+      </section>
+
+      <!-- SEKME: AI ARAŞTIRMA (Canlı İnternet + Görsel + Tekrarsız Arşiv Hafızası) -->
+      <section id="tab-ai" class="tab-section hidden space-y-5">
+        <div class="surface-card border rounded-2xl p-5 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="text-lg font-extrabold flex items-center gap-2">
+                <i data-lucide="sparkles" class="w-5 h-5 text-accent"></i>
+                AI Canlı Araştırma &amp; Görsel
+              </h3>
+              <p class="surface-muted text-xs">İnternette anlık araştırma yapar, önceki YDS kelimelerini/konuları arşivden okuyup tekrar etmez.</p>
+            </div>
+            <button id="ai-archive-now-btn" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-500 text-xs font-bold shrink-0">Sohbeti Arşive Kaydet</button>
+          </div>
+
+          <div id="ai-chat-box" class="h-80 overflow-y-auto p-3 rounded-2xl bg-slate-500/5 border space-y-3" style="border-color: var(--custom-border);"></div>
+
+          <form id="ai-form" class="flex flex-col sm:flex-row gap-2">
+            <input id="ai-input" type="text" placeholder="Örn: YDS 5 yeni kelime ver veya bir konu araştır..." class="surface-input flex-1 px-3.5 py-2.5 rounded-xl border text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <div class="flex gap-2">
+              <button id="ai-search-btn" type="submit" class="btn-accent px-4 py-2.5 rounded-xl text-xs font-bold shrink-0">Araştır</button>
+              <button id="ai-image-btn" type="button" class="px-4 py-2.5 rounded-xl bg-fuchsia-600 text-white text-xs font-bold shrink-0 hover:bg-fuchsia-500 transition">Görsel Üret</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- SEKME: MOD (Cevaplar Gizli Olarak Yönetici Tarafından Verilir) -->
+      <section id="tab-mood" class="tab-section hidden space-y-5">
+        <div class="surface-card border rounded-2xl p-5 shadow-sm space-y-4">
+          <div>
+            <h3 class="text-lg font-extrabold flex items-center gap-2">
+              <i data-lucide="heart-handshake" class="w-5 h-5 text-rose-400"></i>
+              Mod &amp; İçsel Destek
+            </h3>
+            <p class="surface-muted text-xs">Bugün nasıl hissediyorsun? Yaz, sana özel destek yanıtı burada görünsün.</p>
+          </div>
+          <form id="mood-form" class="flex flex-col sm:flex-row gap-2">
+            <input id="mood-input" type="text" placeholder="Modunu veya aklındakini yaz..." class="surface-input flex-1 px-3.5 py-2.5 rounded-xl border text-xs focus:outline-none focus:ring-2 focus:ring-rose-500" />
+            <button type="submit" class="btn-accent px-5 py-2.5 rounded-xl text-xs font-bold shrink-0">Gönder</button>
+          </form>
+          <div id="mood-list" class="space-y-3 max-h-96 overflow-y-auto"></div>
+          <p id="mood-empty" class="surface-muted text-xs text-center py-6">Henüz mod paylaşımı yok.</p>
+        </div>
       </section>
 
       <!-- SEKME 5: MESAJLAR (Sadece Yönetici ↔ Kullanıcı) -->
@@ -613,11 +490,19 @@
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <!-- Yönetici için kullanıcı listesi -->
             <div id="chat-users-sidebar" class="hidden lg:col-span-4 space-y-2 border-r pr-3" style="border-color: var(--custom-border);">
               <p class="text-xs font-bold surface-muted">Kayıtlı Kullanıcılar</p>
               <div id="chat-users-list" class="space-y-1.5 max-h-96 overflow-y-auto"></div>
             </div>
 
+            <!-- Kullanıcı için onaylı arkadaş listesi (Yönetici onaylarsa açılır) -->
+            <div id="chat-peer-sidebar" class="hidden lg:col-span-4 space-y-2 border-r pr-3" style="border-color: var(--custom-border);">
+              <p class="text-xs font-bold surface-muted">Sohbetler</p>
+              <div id="chat-peer-list" class="space-y-1.5 max-h-96 overflow-y-auto"></div>
+            </div>
+
+            <!-- Sohbet Alanı -->
             <div id="chat-main-area" class="lg:col-span-12 flex flex-col h-[30rem] rounded-2xl bg-slate-500/5 border relative overflow-hidden" style="border-color: var(--custom-border);">
               <div class="px-4 py-2.5 border-b flex items-center justify-between bg-slate-500/10" style="border-color: var(--custom-border);">
                 <div class="flex items-center gap-2.5">
@@ -627,21 +512,21 @@
                     <p class="text-[10px] text-emerald-500 font-semibold leading-tight">● Çevrimiçi • Güvenli</p>
                   </div>
                 </div>
-                <span class="text-[10px] surface-muted">Sticker • Fotoğraf • Video • Ses</span>
+                <span class="text-[10px] surface-muted">WhatsApp Tarzı</span>
               </div>
 
               <div id="chat-messages-box" class="flex-1 overflow-y-auto p-4 space-y-2.5" style="background-image: radial-gradient(rgba(148,163,184,0.12) 1px, transparent 1px); background-size: 16px 16px;"></div>
 
-              <!-- Yüzlerce Sticker & Emoji Seçici Panel -->
-              <div id="chat-sticker-panel" class="hidden absolute bottom-16 left-3 right-3 sm:right-auto sm:w-96 surface-card border rounded-2xl p-3 shadow-2xl z-20 space-y-2">
+              <!-- Sticker & Emoji Seçici Panel -->
+              <div id="chat-sticker-panel" class="hidden absolute bottom-16 left-3 right-3 sm:right-auto sm:w-80 surface-card border rounded-2xl p-3 shadow-2xl z-20 space-y-2">
                 <div class="flex items-center justify-between">
-                  <span class="text-[11px] font-bold">Yüzlerce Sticker &amp; Emoji</span>
+                  <span class="text-[11px] font-bold">Sticker &amp; Hızlı Emojiler</span>
                   <button id="chat-sticker-close" type="button" class="text-xs surface-muted hover:text-rose-500 font-bold px-1">×</button>
                 </div>
-                <div id="chat-sticker-grid" class="grid grid-cols-7 gap-1 text-xl text-center max-h-52 overflow-y-auto pr-1"></div>
+                <div id="chat-sticker-grid" class="grid grid-cols-5 gap-1.5 text-2xl text-center"></div>
               </div>
 
-              <!-- Anlık Kamera Modalı -->
+              <!-- Anlık Kamera (Fotoğraf Çek) Modalı -->
               <div id="chat-camera-modal" class="hidden absolute inset-0 z-30 bg-black/95 flex flex-col justify-between p-4">
                 <div class="flex items-center justify-between text-white">
                   <span class="text-xs font-bold">Anlık Fotoğraf Çek</span>
@@ -663,7 +548,7 @@
                   <i data-lucide="image" class="w-4 h-4"></i>
                   <input id="chat-file-input" type="file" accept="image/*,video/*" capture="environment" class="hidden" />
                 </label>
-                <button id="chat-audio-btn" type="button" class="p-2 rounded-xl bg-slate-500/15 hover:opacity-80 transition" title="Ses Kaydı Başlat/Gönder">
+                <button id="chat-audio-btn" type="button" class="p-2 rounded-xl bg-slate-500/15 hover:opacity-80 transition" title="Ses Kaydı">
                   <i data-lucide="mic" class="w-4 h-4"></i>
                 </button>
                 <input id="chat-input" type="text" placeholder="Mesaj yaz..." class="surface-input flex-1 px-3.5 py-2 rounded-full border text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
@@ -678,46 +563,8 @@
       <section id="tab-settings" class="tab-section hidden space-y-5">
         <div class="surface-card border rounded-2xl p-5 shadow-sm space-y-5">
           <div>
-            <h3 class="text-lg font-extrabold">Ayarlar</h3>
-            <p class="surface-muted text-xs">Renk temaları, bildirim sesi/titreşimi ve otomatik arşiv saatini düzenle.</p>
-          </div>
-
-          <!-- Hazır Tam Renk Temaları -->
-          <div class="space-y-2">
-            <p class="text-xs font-bold">Hazır Tam Renk Temaları</p>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              <button type="button" onclick="window.applyPresetTheme('indigo')" class="p-2.5 rounded-xl bg-slate-500/10 hover:bg-accent-soft text-xs font-bold flex items-center gap-2">
-                <span class="w-3.5 h-3.5 rounded-full bg-indigo-500"></span> Gece İndigo
-              </button>
-              <button type="button" onclick="window.applyPresetTheme('emerald')" class="p-2.5 rounded-xl bg-slate-500/10 hover:bg-accent-soft text-xs font-bold flex items-center gap-2">
-                <span class="w-3.5 h-3.5 rounded-full bg-emerald-500"></span> Zümrüt Orman
-              </button>
-              <button type="button" onclick="window.applyPresetTheme('rose')" class="p-2.5 rounded-xl bg-slate-500/10 hover:bg-accent-soft text-xs font-bold flex items-center gap-2">
-                <span class="w-3.5 h-3.5 rounded-full bg-rose-500"></span> Gül &amp; Bordo
-              </button>
-              <button type="button" onclick="window.applyPresetTheme('amber')" class="p-2.5 rounded-xl bg-slate-500/10 hover:bg-accent-soft text-xs font-bold flex items-center gap-2">
-                <span class="w-3.5 h-3.5 rounded-full bg-amber-500"></span> Sıcak Kehribar
-              </button>
-            </div>
-          </div>
-
-          <!-- Bildirim Uyarı Türü & Otomatik Arşiv Saati -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t" style="border-color: var(--custom-border);">
-            <div class="space-y-2">
-              <p class="text-xs font-bold">Müsait Saat Bildirim Uyarısı</p>
-              <div class="grid grid-cols-3 gap-1.5">
-                <button id="notif-mode-sound" type="button" onclick="window.setNotifMode('sound')" class="p-2 rounded-xl bg-slate-500/10 text-[11px] font-bold">🔊 Ses</button>
-                <button id="notif-mode-vibrate" type="button" onclick="window.setNotifMode('vibrate')" class="p-2 rounded-xl bg-slate-500/10 text-[11px] font-bold">📳 Titreşim</button>
-                <button id="notif-mode-both" type="button" onclick="window.setNotifMode('both')" class="p-2 rounded-xl bg-accent-soft text-accent text-[11px] font-bold">🔊+📳 İkisi</button>
-              </div>
-            </div>
-            <div class="space-y-2">
-              <label class="text-xs font-bold block">Günlük Hedeflerin Arşive Düşme Saati</label>
-              <div class="flex gap-2">
-                <input id="setting-archive-time" type="time" value="23:59" class="surface-input px-3 py-2 rounded-xl border text-xs font-bold" />
-                <button id="save-archive-time-btn" type="button" class="btn-accent px-3.5 py-2 rounded-xl text-xs font-bold">Saati Kaydet</button>
-              </div>
-            </div>
+            <h3 class="text-lg font-extrabold">Görünüm ve Kişiselleştirme</h3>
+            <p class="surface-muted text-xs">Renkleri, yazı boyutunu ve karşılama metnini kendine göre ayarla.</p>
           </div>
 
           <div class="flex items-center justify-between gap-3">
@@ -797,32 +644,90 @@
 
       <!-- SEKME 7: YÖNETİCİ PANELİ (Sadece ADMIN_EMAIL için görünür) -->
       <section id="tab-admin" class="tab-section hidden space-y-5">
-        <div class="surface-card border rounded-2xl p-5 shadow-sm space-y-4">
+        <div class="surface-card border rounded-2xl p-4 shadow-sm space-y-3">
           <div class="flex items-center justify-between gap-2">
-            <div>
-              <h3 class="text-lg font-extrabold text-amber-500 flex items-center gap-2">
-                <i data-lucide="shield" class="w-5 h-5"></i>
-                Yönetici Paneli
-              </h3>
-              <p class="surface-muted text-xs">Kullanıcı isim kutusuna tıklayarak konum, son etkinlik, günlük yazıları, mod sohbetleri ve AI araştırmalarının tamamını incele.</p>
-            </div>
-            <button id="admin-refresh-btn" type="button" class="btn-accent px-3.5 py-2 rounded-xl text-xs font-bold">Yenile</button>
+            <h3 class="text-lg font-extrabold text-amber-500 flex items-center gap-2">
+              <i data-lucide="shield" class="w-5 h-5"></i>
+              Yönetici Paneli
+            </h3>
+            <span class="text-[11px] surface-muted font-semibold">3 Bölümlü Yönetim</span>
           </div>
-
-          <div id="admin-users-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
-          <p id="admin-empty" class="surface-muted text-xs text-center py-6">Kayıtlı kullanıcı bulunamadı.</p>
+          <!-- 3 Yönetici Alt Sekmesi -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <button id="admin-subtab-users" type="button" data-admin-subtab="users" class="admin-subtab-btn btn-accent py-2.5 px-3 rounded-xl text-xs font-bold transition">
+              👥 Kullanıcı Bilgileri
+            </button>
+            <button id="admin-subtab-messages" type="button" data-admin-subtab="messages" class="admin-subtab-btn py-2.5 px-3 rounded-xl text-xs font-bold bg-slate-500/10 hover:bg-slate-500/20 transition">
+              💬 Kullanıcı Mesaj Takibi
+            </button>
+            <button id="admin-subtab-moods" type="button" data-admin-subtab="moods" class="admin-subtab-btn py-2.5 px-3 rounded-xl text-xs font-bold bg-slate-500/10 hover:bg-slate-500/20 transition">
+              ❤️ Kullanıcı Mod Takibi
+            </button>
+          </div>
         </div>
 
-        <!-- Seçili Kullanıcı Detay Sayfası -->
-        <div id="admin-user-detail" class="hidden surface-card border rounded-2xl p-5 shadow-sm space-y-4">
-          <div class="flex items-center justify-between">
-            <div>
-              <h4 id="admin-detail-name" class="text-lg font-extrabold">--</h4>
-              <p id="admin-detail-email" class="text-xs surface-muted">--</p>
+        <!-- 1. BÖLÜM: KULLANICI BİLGİLERİ -->
+        <div id="admin-section-users" class="admin-section space-y-4">
+          <div class="surface-card border rounded-2xl p-5 shadow-sm space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h4 class="text-base font-extrabold">Kullanıcı Bilgileri</h4>
+                <p class="surface-muted text-xs">Tüm kayıtlı kullanıcıları incelemek için isim kutucuğuna tıkla.</p>
+              </div>
+              <button id="admin-refresh-btn" type="button" class="btn-accent px-3.5 py-2 rounded-xl text-xs font-bold">Yenile</button>
             </div>
-            <button id="admin-detail-close" type="button" class="px-3 py-1.5 rounded-xl bg-slate-500/15 text-xs font-bold">Kapat</button>
+            <div id="admin-users-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+            <p id="admin-empty" class="surface-muted text-xs text-center py-6">Kayıtlı kullanıcı bulunamadı.</p>
           </div>
-          <div id="admin-detail-body" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs"></div>
+
+          <!-- Seçili Kullanıcı Detay Sayfası -->
+          <div id="admin-user-detail" class="hidden surface-card border rounded-2xl p-5 shadow-sm space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h4 id="admin-detail-name" class="text-lg font-extrabold">--</h4>
+                <p id="admin-detail-email" class="text-xs surface-muted">--</p>
+              </div>
+              <button id="admin-detail-close" type="button" class="px-3 py-1.5 rounded-xl bg-slate-500/15 text-xs font-bold">Kapat</button>
+            </div>
+            <div id="admin-detail-body" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs"></div>
+          </div>
+        </div>
+
+        <!-- 2. BÖLÜM: KULLANICI MESAJ TAKİBİ -->
+        <div id="admin-section-messages" class="admin-section hidden space-y-4">
+          <div class="surface-card border rounded-2xl p-5 shadow-sm space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h4 class="text-base font-extrabold text-emerald-500">Kullanıcı Mesaj Takibi (Gizli İzleme)</h4>
+                <p class="surface-muted text-xs">Onayladığın kullanıcılar arası sohbetleri (örn: Emre &amp; Gizem) buradan görebilirsin. Kullanıcılar bunu bilmez.</p>
+              </div>
+              <button id="admin-peer-refresh-btn" type="button" class="btn-accent px-3.5 py-2 rounded-xl text-xs font-bold">Yenile</button>
+            </div>
+            <div id="admin-peer-rooms-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
+            <p id="admin-peer-empty" class="surface-muted text-xs text-center py-4 hidden">Henüz onaylanmış kullanıcılar arası sohbet yok.</p>
+            <div id="admin-peer-chat-view" class="hidden rounded-2xl bg-slate-500/5 border p-3 space-y-2" style="border-color: var(--custom-border);">
+              <div class="flex items-center justify-between">
+                <p id="admin-peer-chat-title" class="text-xs font-extrabold">--</p>
+                <button id="admin-peer-chat-close" type="button" class="text-xs surface-muted font-bold">Kapat</button>
+              </div>
+              <div id="admin-peer-chat-messages" class="max-h-64 overflow-y-auto space-y-1.5 text-xs"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. BÖLÜM: KULLANICI MOD TAKİBİ -->
+        <div id="admin-section-moods" class="admin-section hidden space-y-4">
+          <div class="surface-card border rounded-2xl p-5 shadow-sm space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h4 class="text-base font-extrabold text-rose-400">Kullanıcı Mod Takibi (Gizli Yanıtla)</h4>
+                <p class="surface-muted text-xs">Buradan verdiğin cevap kullanıcıya senin adınla değil, sistem/asistan yanıtı olarak görünür.</p>
+              </div>
+              <button id="admin-mood-refresh-btn" type="button" class="btn-accent px-3.5 py-2 rounded-xl text-xs font-bold">Yenile</button>
+            </div>
+            <div id="admin-mood-list" class="space-y-3 max-h-96 overflow-y-auto"></div>
+            <p id="admin-mood-empty" class="surface-muted text-xs text-center py-6 hidden">Henüz mod paylaşımı bulunmuyor.</p>
+          </div>
         </div>
       </section>
     </main>
@@ -851,7 +756,6 @@
     };
 
     const ADMIN_EMAIL = "karabulutemre5261@gmail.com";
-    const geminiApiKey = "";
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
@@ -861,26 +765,25 @@
     let authMode = "login";
     let unsubChat = null;
     let activeChatThreadId = null;
-    let selectedMood = { label: "Modum Düşük", emoji: "😔" };
 
     let appData = {
       tasks: [],
       goals: [],
       archive: [],
       customEvents: {},
-      moodLogs: [],
-      journalEntries: [],
+      spotifyPlaylists: [],
+      aiHistory: [],
+      aiSeenWords: [],
+      mutedThreads: [],
+      pinnedThreads: [],
       location: null,
-      weatherSummary: "14°C",
       settings: {
         theme: "dark",
         primary: "#6366f1",
         bg: "#020617",
         card: "#0f172a",
         greeting: "Hoş geldin",
-        fontSize: "16px",
-        archiveTime: "23:59",
-        notifMode: "both"
+        fontSize: "16px"
       }
     };
 
@@ -901,7 +804,7 @@
       el.className = `${colors} px-4 py-2.5 rounded-xl text-xs font-semibold shadow-xl pointer-events-auto`;
       el.textContent = msg;
       box.appendChild(el);
-      setTimeout(() => el.remove(), 3500);
+      setTimeout(() => el.remove(), 3000);
     };
 
     const isAdminUser = () => currentUser && currentUser.email && currentUser.email.toLowerCase() === ADMIN_EMAIL.toLowerCase();
@@ -910,10 +813,7 @@
     const loadLocal = () => {
       try {
         const raw = localStorage.getItem("gzm_data_v1");
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          appData = { ...appData, ...parsed, settings: { ...appData.settings, ...(parsed.settings || {}) } };
-        }
+        if (raw) appData = { ...appData, ...JSON.parse(raw) };
       } catch {}
     };
 
@@ -940,8 +840,6 @@
       document.getElementById("stat-done-tasks").textContent = done;
       document.getElementById("stat-goals-count").textContent = appData.goals.length;
       document.getElementById("stat-archive-count").textContent = appData.archive.length;
-      const badge = document.getElementById("nav-research-badge");
-      if (badge) badge.textContent = total;
     };
 
     const applySettings = () => {
@@ -957,63 +855,9 @@
       document.getElementById("color-card").value = s.card || "#0f172a";
       document.getElementById("setting-greeting").value = s.greeting || "Hoş geldin";
       document.getElementById("setting-font-size").value = s.fontSize || "16px";
-      const arcTime = s.archiveTime || "23:59";
-      document.getElementById("setting-archive-time").value = arcTime;
-      document.getElementById("hero-archive-time").textContent = arcTime;
-      document.getElementById("archive-time-label").textContent = arcTime;
-      window.setNotifMode(s.notifMode || "both", true);
     };
 
-    window.applyPresetTheme = (preset) => {
-      const presets = {
-        indigo: { theme: "dark", primary: "#6366f1", bg: "#020617", card: "#0f172a" },
-        emerald: { theme: "dark", primary: "#10b981", bg: "#022c22", card: "#064e3b" },
-        rose: { theme: "dark", primary: "#e11d48", bg: "#2a0813", card: "#4c0519" },
-        amber: { theme: "dark", primary: "#d97706", bg: "#1c1207", card: "#291a0a" }
-      };
-      if (presets[preset]) {
-        appData.settings = { ...appData.settings, ...presets[preset] };
-        applySettings();
-        saveData();
-        showToast("Tema uygulandı!", "success");
-      }
-    };
-
-    window.setNotifMode = (mode, silent = false) => {
-      appData.settings.notifMode = mode;
-      ["sound", "vibrate", "both"].forEach(m => {
-        const el = document.getElementById("notif-mode-" + m);
-        if (el) el.className = m === mode ? "p-2 rounded-xl bg-accent-soft text-accent text-[11px] font-bold" : "p-2 rounded-xl bg-slate-500/10 text-[11px] font-bold";
-      });
-      if (!silent) saveData();
-    };
-
-    const triggerGoalAlert = (msg) => {
-      const mode = appData.settings.notifMode || "both";
-      if ((mode === "vibrate" || mode === "both") && navigator.vibrate) {
-        navigator.vibrate([300, 120, 300, 120, 400]);
-      }
-      if (mode === "sound" || mode === "both") {
-        try {
-          const ctx = new (window.AudioContext || window.webkitAudioContext)();
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = "triangle";
-          osc.frequency.setValueAtTime(587.33, ctx.currentTime);
-          osc.frequency.setValueAtTime(880, ctx.currentTime + 0.2);
-          gain.gain.setValueAtTime(0.2, ctx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6);
-          osc.connect(gain); gain.connect(ctx.destination);
-          osc.start(); osc.stop(ctx.currentTime + 0.6);
-        } catch {}
-      }
-      if (typeof Notification !== "undefined" && Notification.permission === "granted") {
-        new Notification("GZM Hatırlatıcı", { body: msg });
-      }
-      showToast("⏰ " + msg, "info");
-    };
-
-    // Canlı Saat + Müsait Saat Bildirimi + Otomatik Arşiv Kontrolü
+    // Canlı Saat
     const tickClock = () => {
       const now = new Date();
       const time = now.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
@@ -1023,17 +867,6 @@
       document.getElementById("live-date-short").textContent = dateStr;
       document.getElementById("hero-clock").textContent = shortTime;
       document.getElementById("hero-date").textContent = dateStr;
-
-      const hhmm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
-      appData.tasks.forEach(t => {
-        if (t.startTime === hhmm && !t.notified) {
-          t.notified = true;
-          triggerGoalAlert(`Müsait saatin (${t.startTime} - ${t.endTime}) başladı: "${t.text}"`);
-        }
-      });
-      if (hhmm === (appData.settings.archiveTime || "23:59") && appData.tasks.length > 0) {
-        archiveAllDailyTasks();
-      }
     };
     setInterval(tickClock, 1000);
     tickClock();
@@ -1042,11 +875,10 @@
     const pageTitles = {
       plan: "Günlük Plan",
       goals: "Hedefim",
-      research: "AI Araştırma",
-      mood: "Mod Sohbeti",
-      journal: "Bugün Yaz, Yarın Unut",
       archive: "Geçmiş (Arşiv)",
-      instrument: "Müzik & Enstrüman",
+      instrument: "Enstrüman & Müzik",
+      ai: "AI Araştırma",
+      mood: "Mod",
       messages: "Mesajlar",
       settings: "Ayarlar",
       admin: "Yönetici Paneli"
@@ -1062,13 +894,15 @@
       document.getElementById(`tab-${tab}`)?.classList.remove("hidden");
       document.getElementById("current-page-title").textContent = pageTitles[tab] || "GZM";
 
-      document.querySelectorAll(".nav-item").forEach(b => {
+      document.querySelectorAll(".nav-item, .top-nav-item").forEach(b => {
         b.classList.toggle("bg-accent-soft", b.dataset.tab === tab);
         b.classList.toggle("text-accent", b.dataset.tab === tab);
       });
       closeDrawer();
-      if (tab === "admin") loadAdminUsers();
+      if (tab === "admin") { loadAdminUsers(); loadAdminMoods(); loadAdminPeerRooms(); }
       if (tab === "messages") initChat();
+      if (tab === "mood") loadUserMoods();
+      if (tab === "ai") renderAiChat();
     };
 
     document.querySelectorAll("[data-tab]").forEach(btn => {
@@ -1152,87 +986,17 @@
       document.getElementById("auth-screen").classList.remove("hidden");
     });
 
-    const renderWeatherCharacter = (code, windSpeed = 0) => {
-      const box = document.getElementById("weather-anim-box");
-      if (!box) return;
-      if (windSpeed >= 22 || [51, 53, 55, 61, 63, 65, 80, 81, 82].includes(code)) {
-        box.innerHTML = `
-          <svg viewBox="0 0 120 120" class="w-24 h-24 overflow-visible">
-            <line x1="5" y1="25" x2="45" y2="25" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" class="wind-line" />
-            <line x1="15" y1="65" x2="55" y2="65" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" class="wind-line" style="animation-delay:0.3s" />
-            <g class="animate-wind-fly">
-              <path d="M40 35 Q60 10 80 35 Q60 28 40 35 Z" fill="#f43f5e" stroke="#be123c" stroke-width="2" />
-              <line x1="60" y1="32" x2="60" y2="62" stroke="#94a3b8" stroke-width="2.5" />
-              <circle cx="60" cy="68" r="7" fill="#fbbf24" />
-              <line x1="60" y1="75" x2="56" y2="96" stroke="#e2e8f0" stroke-width="3" stroke-linecap="round" />
-              <path d="M58 80 L44 62" stroke="#e2e8f0" stroke-width="2.5" stroke-linecap="round" />
-              <path d="M58 82 L74 88" stroke="#e2e8f0" stroke-width="2.5" stroke-linecap="round" />
-              <path d="M56 96 L42 110" stroke="#e2e8f0" stroke-width="2.5" stroke-linecap="round" />
-              <path d="M56 96 L70 112" stroke="#e2e8f0" stroke-width="2.5" stroke-linecap="round" />
-            </g>
-          </svg>
-        `;
-      } else if ([71, 73, 75, 77, 85, 86].includes(code)) {
-        box.innerHTML = `
-          <svg viewBox="0 0 120 120" class="w-24 h-24 animate-happy">
-            <circle cx="60" cy="76" r="24" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2" />
-            <circle cx="60" cy="44" r="17" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2" />
-            <rect x="44" y="25" width="32" height="6" rx="3" fill="#6366f1" />
-            <rect x="48" y="13" width="24" height="14" rx="3" fill="#6366f1" />
-            <circle cx="54" cy="42" r="2.2" fill="#0f172a" />
-            <circle cx="66" cy="42" r="2.2" fill="#0f172a" />
-            <polygon points="60,45 72,48 60,51" fill="#f97316" />
-            <path d="M43 58 Q60 66 77 58" stroke="#ef4444" stroke-width="5" fill="none" stroke-linecap="round" />
-          </svg>
-        `;
-      } else {
-        box.innerHTML = `
-          <svg viewBox="0 0 120 120" class="w-24 h-24 animate-dance">
-            <circle cx="60" cy="60" r="26" fill="#facc15" stroke="#eab308" stroke-width="2.5" />
-            <rect x="42" y="50" width="15" height="10" rx="3" fill="#0f172a" />
-            <rect x="63" y="50" width="15" height="10" rx="3" fill="#0f172a" />
-            <line x1="57" y1="54" x2="63" y2="54" stroke="#0f172a" stroke-width="2.5" />
-            <path d="M48 70 Q60 80 72 70" stroke="#0f172a" stroke-width="3" fill="none" stroke-linecap="round" />
-          </svg>
-        `;
-      }
-    };
-
-    const initWeatherWidget = async () => {
-      const lat = appData.location?.lat ?? 37.8716;
-      const lng = appData.location?.lng ?? 32.4921;
-      try {
-        const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current=temperature_2m,weather_code,wind_speed_10m`);
-        const data = await res.json();
-        const temp = Math.round(data?.current?.temperature_2m ?? 12);
-        const code = data?.current?.weather_code ?? 0;
-        const wind = Math.round(data?.current?.wind_speed_10m ?? 10);
-        const desc = wind >= 22 ? `Rüzgarlı (${wind} km/s)` : code >= 71 ? "Karlı" : code >= 51 ? "Yağmurlu" : "Açık & Keyifli";
-        document.getElementById("weather-city").textContent = appData.location ? `${lat.toFixed(2)}, ${lng.toFixed(2)}` : "Konya (Varsayılan)";
-        document.getElementById("weather-temp").textContent = `${temp}°C`;
-        document.getElementById("weather-desc").textContent = desc;
-        document.getElementById("weather-tip").textContent = wind >= 22 ? "Rüzgar şemsiyeleri ters çeviriyor, dikkat!" : code >= 71 ? "Atkını sıkı bağla, kar topu zamanı!" : "Güneş gözlükleri takıldı, gün senin!";
-        appData.weatherSummary = `${temp}°C, ${desc}`;
-        renderWeatherCharacter(code, wind);
-      } catch {
-        document.getElementById("weather-city").textContent = "Konum Hazır";
-        document.getElementById("weather-temp").textContent = "14°C";
-        document.getElementById("weather-desc").textContent = "Rüzgarlı Esinti";
-        renderWeatherCharacter(0, 24);
-      }
-    };
-
     const enterApp = () => {
       document.getElementById("auth-screen").classList.add("hidden");
       document.getElementById("app-screen").classList.remove("hidden");
       const admin = isAdminUser();
+      document.getElementById("top-nav-admin")?.classList.toggle("hidden", !admin);
       document.getElementById("drawer-nav-admin")?.classList.toggle("hidden", !admin);
       document.getElementById("user-display-name").textContent = currentUser?.displayName || "Misafir Kullanıcı";
       document.getElementById("user-display-email").textContent = isOfflineMode ? "Çevrimdışı Mod" : (currentUser?.email || "");
       document.getElementById("sync-dot").className = `w-2 h-2 rounded-full ${isOfflineMode ? "bg-amber-400" : "bg-emerald-400"}`;
       document.getElementById("sync-text").textContent = isOfflineMode ? "Yerel Mod" : "Bulut Aktif";
       applySettings();
-      initWeatherWidget();
       renderAll();
       const lastTab = sessionStorage.getItem("gzm_last_tab");
       if (lastTab && document.getElementById(`tab-${lastTab}`)) {
@@ -1256,16 +1020,7 @@
         try {
           const snap = await getDoc(doc(db, "users", user.uid));
           if (snap.exists()) {
-            const loaded = snap.data();
-            appData = {
-              ...appData,
-              ...loaded,
-              tasks: (loaded.tasks || []).map(t => ({
-                ...t,
-                researchItems: (t.researchItems || []).map(it => ({ ...it, imgLoading: false }))
-              })),
-              settings: { ...appData.settings, ...(loaded.settings || {}) }
-            };
+            appData = { ...appData, ...snap.data() };
           } else {
             await saveData();
           }
@@ -1274,416 +1029,6 @@
         }
         enterApp();
       }
-    });
-
-    // GEMINI AI ARAŞTIRMA & GOOGLE GÖRSEL KAYNAKLARI İLE ZENGİN GÖRSEL DESTEĞİ
-    const cleanPlainText = (str) => String(str || "").replace(/[*#_`~>\[\]]/g, "").replace(/\n{3,}/g, "\n\n").trim();
-
-    const extractWebImageUrl = (groundingMetadata, fallbackQuery) => {
-      const attributions = groundingMetadata?.groundingAttributions || [];
-      for (const attr of attributions) {
-        const uri = attr?.web?.uri || "";
-        if (/\.(png|jpe?g|webp|gif)(\?.*)?$/i.test(uri)) {
-          return uri;
-        }
-      }
-      return "";
-    };
-
-    const generateSingleItemImage = async (itemTitle, visualPrompt, categoryContext = "") => {
-      let webReferenceUrl = "";
-      let webSearchSummary = "";
-
-      // 1. Adım: Google Search ile konunun gerçek görsel/referans kaynaklarını tara
-      try {
-        const searchUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${geminiApiKey}`;
-        const searchRes = await fetch(searchUrl, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: `Konu: "${itemTitle}" (${categoryContext}). Bu kavramın veya hareketin internet görsellerinde nasıl göründüğünü ve gerçek görsel/referans kaynaklarını bul.` }] }],
-            tools: [{ "google_search": {} }],
-            systemInstruction: { parts: [{ text: "Kısa ve net şekilde görselin ne göstermesi gerektiğini açıkla." }] }
-          })
-        });
-        const searchData = await searchRes.json();
-        const candidate = searchData?.candidates?.[0];
-        webSearchSummary = cleanPlainText(candidate?.content?.parts?.[0]?.text || "");
-        webReferenceUrl = extractWebImageUrl(candidate?.groundingMetadata, itemTitle);
-      } catch {}
-
-      // 2. Adım: Gemini 3.1 Flash Image (Nano Banana) ile Google araştırma bağlamını kullanarak net, anlaşılır görsel üret
-      try {
-        const imgUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image:generateContent?key=${geminiApiKey}`;
-        const richPrompt = [
-          `Create a crisp, realistic, crystal-clear educational photo/illustration that immediately makes "${itemTitle}" obvious to understand.`,
-          categoryContext ? `Context: ${categoryContext}.` : "",
-          visualPrompt ? `Scene details: ${visualPrompt}.` : "",
-          webSearchSummary ? `Reference visual details from web search: ${webSearchSummary.slice(0, 220)}.` : "",
-          "Clean composition, high contrast, vivid lighting, zero gibberish text or watermarks."
-        ].filter(Boolean).join(" ");
-
-        const imgRes = await fetch(imgUrl, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [{ role: "user", parts: [{ text: richPrompt }] }],
-            generationConfig: {
-              responseModalities: ["IMAGE"],
-              imageConfig: { aspectRatio: "4:3" }
-            }
-          })
-        });
-        const imgData = await imgRes.json();
-        const part = imgData?.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
-        if (part?.inlineData?.data) {
-          return {
-            imageUrl: `data:${part.inlineData.mimeType || "image/png"};base64,${part.inlineData.data}`,
-            sourceUrl: webReferenceUrl || `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(itemTitle + " " + categoryContext)}`
-          };
-        }
-      } catch {}
-
-      return {
-        imageUrl: webReferenceUrl || "",
-        sourceUrl: `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(itemTitle + " " + categoryContext)}`
-      };
-    };
-
-    const fetchGeminiResearchAndImage = async (taskObj) => {
-      taskObj.researchItems = [];
-      try {
-        const textUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${geminiApiKey}`;
-        const textRes = await fetch(textUrl, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: `Kullanıcının hedefi: "${taskObj.text}". Bu hedefi maddeler halinde araştır. Eğer kelimeler istendiyse (örneğin 5 veya 10 YDS kelimesi) her kelime için Türkçe anlamını, örnek İngilizce-Türkçe cümlesini ve o kelimeyi akılda kalıcı şekilde çağrıştıracak somut sahneyi yaz. Eğer spor hareketleri ise (örneğin Crunch, Squat, Plank) her hareketin nasıl yapıldığını adım adım anlat ve hareketin doğru duruş formunu sahne olarak tarif et. Hangi konu olursa olsun her maddeyi anlaşılır bir görsel sahneyle eşleştir.` }] }],
-            tools: [{ "google_search": {} }],
-            generationConfig: {
-              responseMimeType: "application/json",
-              responseSchema: {
-                type: "OBJECT",
-                properties: {
-                  summary: { type: "STRING" },
-                  items: {
-                    type: "ARRAY",
-                    items: {
-                      type: "OBJECT",
-                      properties: {
-                        title: { type: "STRING" },
-                        explanation: { type: "STRING" },
-                        visualPrompt: { type: "STRING" }
-                      },
-                      required: ["title", "explanation", "visualPrompt"]
-                    }
-                  }
-                },
-                required: ["summary", "items"]
-              }
-            },
-            systemInstruction: { parts: [{ text: "Sen GZM asistanısın. Cevabında kesinlikle yıldız (*), diyez (#), alt çizgi (_) veya kodlama karakterleri kullanma. Sadece herkesin dümdüz okuyabileceği sade harfler, rakamlar ve normal noktalama işaretleriyle yaz. visualPrompt alanını ise görsel üretim modelinin en iyi anlayacağı şekilde İngilizce ve çok somut bir sahne tarifi olarak yaz." }] }
-          })
-        });
-        const textData = await textRes.json();
-        const rawJson = textData?.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
-        const parsed = JSON.parse(rawJson);
-        taskObj.researchText = cleanPlainText(parsed.summary || "Araştırma tamamlandı.");
-        const rawItems = Array.isArray(parsed.items) ? parsed.items : [];
-        taskObj.researchItems = rawItems.map(it => ({
-          title: cleanPlainText(it.title),
-          explanation: cleanPlainText(it.explanation),
-          visualPrompt: it.visualPrompt || it.title,
-          imageUrl: "",
-          sourceUrl: `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(cleanPlainText(it.title))}`,
-          imgLoading: true
-        }));
-        if (taskObj.researchItems.length > 0) {
-          taskObj.researchText = [
-            taskObj.researchText,
-            ...taskObj.researchItems.map((it, idx) => `${idx + 1}. ${it.title}: ${it.explanation}`)
-          ].filter(Boolean).join("\n\n");
-        }
-      } catch {
-        taskObj.researchText = "İnternet araştırması tamamlandı, konu çalışma planına eklendi.";
-        taskObj.researchItems = [{
-          title: taskObj.text,
-          explanation: "Hedefin için çalışma rehberi ve görsel destek hazırlandı.",
-          visualPrompt: taskObj.text,
-          imageUrl: "",
-          sourceUrl: `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(taskObj.text)}`,
-          imgLoading: true
-        }];
-      }
-
-      taskObj.researchStatus = "ready";
-      saveData();
-      renderResearch();
-
-      // Her bir madde için Google arama destekli net ve anlaşılır görsel üret
-      for (let i = 0; i < taskObj.researchItems.length; i++) {
-        const item = taskObj.researchItems[i];
-        const resImg = await generateSingleItemImage(item.title, item.visualPrompt, taskObj.text);
-        item.imageUrl = resImg.imageUrl;
-        if (resImg.sourceUrl) item.sourceUrl = resImg.sourceUrl;
-        item.imgLoading = false;
-        renderResearch();
-      }
-      saveData();
-    };
-
-    const renderResearch = () => {
-      const list = document.getElementById("research-cards-list");
-      const empty = document.getElementById("research-empty");
-      if (!list || !empty) return;
-      list.innerHTML = "";
-      empty.classList.toggle("hidden", appData.tasks.length > 0);
-      appData.tasks.forEach((t, tIdx) => {
-        const ytQuery = encodeURIComponent(t.text + " nasıl yapılır");
-        const imgQuery = encodeURIComponent(t.text);
-        const card = document.createElement("div");
-        card.className = "surface-card border rounded-2xl p-5 shadow-sm space-y-4";
-
-        const itemsHtml = (t.researchItems || []).map((item, idx) => {
-          const itemGoogleImg = item.sourceUrl || `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(item.title + " " + t.text)}`;
-          return `
-            <div class="p-3.5 rounded-2xl bg-slate-500/10 border space-y-2.5" style="border-color: var(--custom-border);">
-              <div class="flex flex-col sm:flex-row gap-4 items-start">
-                <div class="w-full sm:w-52 h-40 shrink-0 rounded-xl overflow-hidden bg-slate-500/15 flex items-center justify-center border relative" style="border-color: var(--custom-border);">
-                  ${item.imageUrl
-                    ? `<a href="${itemGoogleImg}" target="_blank" rel="noopener noreferrer" class="w-full h-full block group">
-                        <img src="${item.imageUrl}" alt="${item.title}" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" class="w-full h-full object-cover group-hover:scale-105 transition duration-200" />
-                        <div class="hidden w-full h-full flex flex-col items-center justify-center p-2 text-center gap-1.5">
-                          <span class="text-xs font-bold text-accent">Google Görsellerde Aç →</span>
-                        </div>
-                      </a>`
-                    : `<div class="text-center p-3 space-y-2">
-                        <span class="text-xl block">${item.imgLoading ? "🎨" : "🔍"}</span>
-                        <span class="text-[11px] surface-muted font-semibold block">${item.imgLoading ? "Görsel hazırlanıyor..." : "Görsel için Google'ı aç"}</span>
-                        <a href="${itemGoogleImg}" target="_blank" rel="noopener noreferrer" class="inline-block px-2.5 py-1 rounded-lg bg-accent-soft text-accent text-[10px] font-bold">Google Görseller</a>
-                      </div>`
-                  }
-                </div>
-                <div class="flex-1 space-y-1.5">
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="inline-block px-2 py-0.5 rounded-lg bg-accent-soft text-accent text-[10px] font-bold">Madde ${idx + 1}</span>
-                    <button type="button" data-regen="${tIdx}:${idx}" class="text-[11px] font-bold text-accent hover:underline">🔄 Görseli Yenile</button>
-                  </div>
-                  <h5 class="font-extrabold text-sm">${item.title}</h5>
-                  <p class="text-xs leading-relaxed whitespace-pre-line">${item.explanation}</p>
-                  <a href="${itemGoogleImg}" target="_blank" rel="noopener noreferrer" class="inline-block text-[11px] font-bold text-accent hover:underline pt-1">🌐 Google Görsellerde İncele →</a>
-                </div>
-              </div>
-            </div>
-          `;
-        }).join("");
-
-        card.innerHTML = `
-          <div class="flex items-center justify-between gap-2 border-b pb-2.5" style="border-color: var(--custom-border);">
-            <div>
-              <span class="text-[11px] font-bold text-accent">⏰ Müsait Saat: ${t.startTime || "15:00"} - ${t.endTime || "16:00"}</span>
-              <h4 class="font-extrabold text-base mt-0.5">${t.text}</h4>
-            </div>
-            <button type="button" class="px-3 py-1.5 rounded-xl bg-slate-500/10 text-xs font-bold">🔔 Uyar</button>
-          </div>
-          ${t.researchStatus === "loading"
-            ? `<div class="p-4 rounded-xl bg-slate-500/10 text-xs font-semibold">🔍 Google ve Gemini konuyu araştırıyor, her kelime veya hareket için ayrı anlatım ve görsel hazırlıyor...</div>`
-            : `
-              ${t.researchText && (!t.researchItems || t.researchItems.length === 0) ? `<div class="p-3.5 rounded-xl bg-slate-500/10 text-xs leading-relaxed whitespace-pre-line">${t.researchText}</div>` : ""}
-              <div class="space-y-3">${itemsHtml}</div>
-            `
-          }
-          <div class="flex flex-wrap gap-2 pt-1">
-            <a href="https://www.youtube.com/results?search_query=${ytQuery}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-500 text-xs font-bold">▶️ Nasıl Yapılır Videosu</a>
-            <a href="https://www.google.com/search?tbm=isch&q=${imgQuery}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-accent-soft text-accent text-xs font-bold">🖼️ İnternet Görselleri</a>
-          </div>
-        `;
-        card.querySelectorAll("[data-regen]").forEach(btn => {
-          btn.addEventListener("click", async () => {
-            const [ti, ii] = btn.dataset.regen.split(":").map(Number);
-            const targetTask = appData.tasks[ti];
-            const targetItem = targetTask?.researchItems?.[ii];
-            if (!targetItem) return;
-            targetItem.imgLoading = true;
-            targetItem.imageUrl = "";
-            renderResearch();
-            const resImg = await generateSingleItemImage(targetItem.title, targetItem.visualPrompt, targetTask.text);
-            targetItem.imageUrl = resImg.imageUrl;
-            if (resImg.sourceUrl) targetItem.sourceUrl = resImg.sourceUrl;
-            targetItem.imgLoading = false;
-            saveData();
-            renderResearch();
-          });
-        });
-        card.querySelector("button:not([data-regen])")?.addEventListener("click", () => {
-          triggerGoalAlert(`"${t.text}" çalışma saatin (${t.startTime || "15:00"} - ${t.endTime || "16:00"}) geldi!`);
-        });
-        list.appendChild(card);
-      });
-    };
-
-    // MOD SOHBETİ (SINIRSIZ CANLI GEMİNİ)
-    window.selectMood = (label, emoji) => {
-      selectedMood = { label, emoji };
-      document.getElementById("active-mood-title").textContent = `${emoji} ${label}`;
-      document.getElementById("active-mood-emoji").textContent = emoji;
-      switchTab("mood");
-    };
-    window.quickMoodPrompt = (txt) => {
-      document.getElementById("mood-chat-input").value = txt;
-      document.getElementById("mood-chat-form").dispatchEvent(new Event("submit"));
-    };
-
-    document.getElementById("mood-chat-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const input = document.getElementById("mood-chat-input");
-      const userMsg = input.value.trim();
-      if (!userMsg) return;
-      input.value = "";
-      const box = document.getElementById("mood-chat-box");
-      const uDiv = document.createElement("div");
-      uDiv.className = "flex justify-end";
-      uDiv.innerHTML = `<div class="btn-accent px-3.5 py-2 rounded-2xl text-xs max-w-[85%]"></div>`;
-      uDiv.querySelector("div").textContent = userMsg;
-      box.appendChild(uDiv);
-      box.scrollTop = box.scrollHeight;
-
-      const historyText = (appData.moodLogs || []).slice(-5).map(m => `Kullanıcı: ${m.user}\nAsistan: ${m.ai}`).join("\n");
-      let aiReply = "Seni anlıyorum, şu an küçük bir adım atarak başlayabiliriz.";
-      try {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${geminiApiKey}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: `Geçmiş sohbet:\n${historyText}\n\nKullanıcının mesajı: "${userMsg}"` }] }],
-            systemInstruction: { parts: [{ text: `Sen samimi bir yaşam koçusun. Kullanıcının modu: ${selectedMood.label}. Hava durumu: ${appData.weatherSummary}. Asla önceki cevapları tekrar etme; durumuna ve sebebine özel, uygulanabilir fikirler ver ve sohbeti sürdür.` }] }
-          })
-        });
-        const data = await res.json();
-        aiReply = data?.candidates?.[0]?.content?.parts?.[0]?.text || aiReply;
-      } catch {}
-
-      const aDiv = document.createElement("div");
-      aDiv.className = "p-3 rounded-2xl surface-card border text-xs leading-relaxed max-w-[85%] whitespace-pre-line";
-      aDiv.textContent = aiReply;
-      box.appendChild(aDiv);
-      box.scrollTop = box.scrollHeight;
-
-      if (!appData.moodLogs) appData.moodLogs = [];
-      appData.moodLogs.unshift({
-        time: new Date().toLocaleString("tr-TR"),
-        mood: selectedMood.label,
-        user: userMsg,
-        ai: aiReply
-      });
-      saveData();
-    });
-
-    // BUGÜN YAZ, YARIN UNUT (AI'SIZ GÜNLÜK)
-    const renderJournal = () => {
-      const list = document.getElementById("journal-today-list");
-      if (!list) return;
-      list.innerHTML = "";
-      (appData.journalEntries || []).forEach(j => {
-        const li = document.createElement("li");
-        li.className = "p-3 rounded-xl bg-slate-500/10 text-xs space-y-1";
-        li.innerHTML = `<p class="text-[10px] surface-muted">${j.time}</p><p class="whitespace-pre-wrap"></p>`;
-        li.querySelector("p:last-child").textContent = j.content;
-        list.appendChild(li);
-      });
-    };
-
-    document.getElementById("journal-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const input = document.getElementById("journal-input");
-      const raw = input.value;
-      if (!raw.trim()) return;
-      if (!appData.journalEntries) appData.journalEntries = [];
-      appData.journalEntries.unshift({
-        time: new Date().toLocaleString("tr-TR"),
-        content: raw
-      });
-      input.value = "";
-      saveData();
-      renderJournal();
-      showToast("Günlüğe kaydedildi. Yarın kendi arşivinde görünmeyecek.", "success");
-    });
-
-    // ARKA PLAN ODAK & SPOR MÜZİK MOTORU
-    let bgAudioCtx = null, bgMusicTimer = null;
-    const bgHtmlAudio = document.getElementById("bg-html-audio");
-    const customTracks = [];
-
-    window.playBgMusic = (mode, label) => {
-      window.stopBgMusic();
-      document.getElementById("bg-music-now").textContent = `Şu an çalan: ${label}`;
-      bgAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if (mode === "phonk" || mode === "hiit") {
-        const bpm = mode === "phonk" ? 140 : 128;
-        const notes = [55, 55, 65.4, 49, 55, 73.4, 65.4, 49];
-        let step = 0;
-        const beat = () => {
-          if (!bgAudioCtx) return;
-          const now = bgAudioCtx.currentTime;
-          const osc = bgAudioCtx.createOscillator();
-          const gain = bgAudioCtx.createGain();
-          osc.type = step % 2 === 0 ? "sawtooth" : "triangle";
-          osc.frequency.setValueAtTime(notes[step % notes.length] * (step % 2 === 0 ? 1 : 4), now);
-          gain.gain.setValueAtTime(step % 2 === 0 ? 0.16 : 0.05, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
-          osc.connect(gain); gain.connect(bgAudioCtx.destination);
-          osc.start(now); osc.stop(now + 0.2);
-          step++;
-        };
-        beat();
-        bgMusicTimer = setInterval(beat, (60 / bpm / 2) * 1000);
-      } else {
-        const notes = mode === "study" ? [261.63, 329.63, 392.0, 493.88] : [220.0, 261.63, 329.63, 392.0];
-        let step = 0;
-        const calm = () => {
-          if (!bgAudioCtx) return;
-          const now = bgAudioCtx.currentTime;
-          const osc = bgAudioCtx.createOscillator();
-          const gain = bgAudioCtx.createGain();
-          osc.type = "sine";
-          osc.frequency.value = notes[step % notes.length];
-          gain.gain.setValueAtTime(0.06, now);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.6);
-          osc.connect(gain); gain.connect(bgAudioCtx.destination);
-          osc.start(now); osc.stop(now + 1.6);
-          step++;
-        };
-        calm();
-        bgMusicTimer = setInterval(calm, 1500);
-      }
-    };
-
-    window.stopBgMusic = () => {
-      if (bgMusicTimer) { clearInterval(bgMusicTimer); bgMusicTimer = null; }
-      if (bgAudioCtx) { bgAudioCtx.close(); bgAudioCtx = null; }
-      bgHtmlAudio.pause();
-      document.getElementById("bg-music-now").textContent = "Şu an çalan: Durduruldu";
-    };
-
-    document.getElementById("stop-bg-music-btn").addEventListener("click", window.stopBgMusic);
-    document.getElementById("custom-audio-input").addEventListener("change", (e) => {
-      const files = Array.from(e.target.files || []);
-      const list = document.getElementById("custom-tracks-list");
-      files.forEach(f => {
-        const url = URL.createObjectURL(f);
-        customTracks.push({ name: f.name, url });
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "w-full p-2 rounded-xl bg-slate-500/10 hover:bg-accent-soft text-left text-xs font-semibold flex justify-between";
-        b.innerHTML = `<span class="truncate">🎵 ${f.name}</span><span class="text-accent">Çal</span>`;
-        b.addEventListener("click", () => {
-          window.stopBgMusic();
-          bgHtmlAudio.src = url;
-          bgHtmlAudio.play();
-          document.getElementById("bg-music-now").textContent = `Şu an çalan: ${f.name}`;
-        });
-        list.appendChild(b);
-      });
     });
 
     // TAKVİM
@@ -1763,7 +1108,7 @@
       showToast("Takvime eklendi.", "success");
     });
 
-    // TİK LİSTESİ & ARŞİVLEME
+    // TİK LİSTESİ
     const renderTasks = () => {
       const list = document.getElementById("gzm-check-list");
       const empty = document.getElementById("gzm-check-empty");
@@ -1777,16 +1122,7 @@
       appData.tasks.forEach((t, i) => {
         const li = document.createElement("li");
         li.className = "flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-500/10";
-        li.innerHTML = `
-          <label class="flex items-center gap-2.5 flex-1 cursor-pointer">
-            <input type="checkbox" ${t.done ? "checked" : ""} class="w-4 h-4 accent-emerald-500" />
-            <div>
-              <span class="text-sm block ${t.done ? "line-through surface-muted" : "font-medium"}">${t.text}</span>
-              <span class="text-[10px] text-accent font-semibold">⏰ ${t.startTime || "15:00"} - ${t.endTime || "16:00"} • AI Araştırma Aktif</span>
-            </div>
-          </label>
-          <button type="button" class="text-rose-500 text-xs font-bold px-2">Sil</button>
-        `;
+        li.innerHTML = `<label class="flex items-center gap-2.5 flex-1 cursor-pointer"><input type="checkbox" ${t.done ? "checked" : ""} class="w-4 h-4 accent-emerald-500" /><span class="text-sm ${t.done ? "line-through surface-muted" : ""}">${t.text}</span></label><button type="button" class="text-rose-500 text-xs font-bold px-2">Sil</button>`;
         li.querySelector("input").addEventListener("change", (e) => {
           appData.tasks[i].done = e.target.checked;
           saveData();
@@ -1796,56 +1132,31 @@
           appData.tasks.splice(i, 1);
           saveData();
           renderTasks();
-          renderResearch();
         });
         list.appendChild(li);
       });
     };
-
     document.getElementById("gzm-check-form").addEventListener("submit", (e) => {
       e.preventDefault();
       const input = document.getElementById("gzm-check-input");
       const text = input.value.trim();
       if (!text) return;
-      const startTime = document.getElementById("gzm-start-time").value || "15:00";
-      const endTime = document.getElementById("gzm-end-time").value || "16:00";
-      const taskObj = {
-        text,
-        startTime,
-        endTime,
-        done: false,
-        researchStatus: "loading",
-        researchText: "",
-        createdAt: new Date().toISOString()
-      };
-      appData.tasks.unshift(taskObj);
+      appData.tasks.unshift({ text, done: false, createdAt: new Date().toISOString() });
       input.value = "";
       saveData();
       renderTasks();
-      renderResearch();
-      showToast("AI Araştırma başlatıldı!", "success");
-      fetchGeminiResearchAndImage(taskObj);
     });
-
-    const archiveAllDailyTasks = () => {
-      if (!appData.tasks.length) return showToast("Arşivlenecek görev yok.");
+    document.getElementById("gzm-archive-done-btn").addEventListener("click", () => {
+      const doneItems = appData.tasks.filter(t => t.done);
+      if (!doneItems.length) return showToast("Arşivlenecek tamamlanmış görev yok.");
       const now = new Date().toLocaleDateString("tr-TR");
-      appData.tasks.forEach(t => {
-        appData.archive.unshift({
-          text: t.text,
-          date: now,
-          completed: !!t.done,
-          researchText: t.researchText || ""
-        });
-      });
-      appData.tasks = [];
+      doneItems.forEach(d => appData.archive.unshift({ text: d.text, date: now }));
+      appData.tasks = appData.tasks.filter(t => !t.done);
       saveData();
       renderTasks();
-      renderResearch();
       renderArchive();
-      showToast("Tik atılanlar Tamamlandı, atılmayanlar Tamamlanamadı olarak arşivlendi.", "success");
-    };
-    document.getElementById("gzm-archive-done-btn").addEventListener("click", archiveAllDailyTasks);
+      showToast(`${doneItems.length} görev arşivlendi.`, "success");
+    });
 
     // HEDEFLER
     const renderGoals = () => {
@@ -1876,25 +1187,16 @@
       renderGoals();
     });
 
-    // ARŞİV (Sadece Hedefler + AI Araştırma Sonuçları; Sohbet ve Günlük Yok)
+    // ARŞİV
     const renderArchive = () => {
       const list = document.getElementById("archive-list");
       const empty = document.getElementById("archive-empty");
       list.innerHTML = "";
       empty.classList.toggle("hidden", appData.archive.length > 0);
       appData.archive.forEach((a) => {
-        const isDone = a.completed !== false;
         const li = document.createElement("li");
-        li.className = "p-3 rounded-xl bg-slate-500/10 text-xs space-y-1.5";
-        li.innerHTML = `
-          <div class="flex items-center justify-between gap-2">
-            <span class="font-bold">${a.text}</span>
-            <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold ${isDone ? "bg-emerald-500/15 text-emerald-500" : "bg-rose-500/15 text-rose-500"}">
-              ${isDone ? "✓ Tamamlandı" : "✕ Tamamlanamadı"} (${a.date || ""})
-            </span>
-          </div>
-          ${a.researchText ? `<p class="surface-muted whitespace-pre-line">${a.researchText}</p>` : ""}
-        `;
+        li.className = "flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-500/10 text-xs";
+        li.innerHTML = `<span>${a.text}</span><span class="surface-muted">${a.date || ""}</span>`;
         list.appendChild(li);
       });
     };
@@ -1966,91 +1268,410 @@
     document.getElementById("tuner-instrument-select").addEventListener("change", renderStrings);
     renderStrings();
 
-    let audioCtx = null, analyser = null, micStream = null, tunerActive = false;
-    const autoCorrelate = (buf, sr) => {
-      let size = buf.length, rms = 0;
-      for (let i = 0; i < size; i++) rms += buf[i] * buf[i];
-      if (Math.sqrt(rms / size) < 0.01) return -1;
-      let c = new Array(size).fill(0);
-      for (let i = 0; i < size; i++) for (let j = 0; j < size - i; j++) c[i] += buf[j] * buf[j + i];
-      let d = 0; while (c[d] > c[d + 1]) d++;
-      let maxval = -1, maxpos = -1;
-      for (let i = d; i < size; i++) if (c[i] > maxval) { maxval = c[i]; maxpos = i; }
-      return sr / maxpos;
+    // SPOTIFY PLAYLIST
+    const toSpotifyEmbed = (url) => {
+      try {
+        const u = new URL(url.trim());
+        if (!u.hostname.includes("spotify.com")) return null;
+        return `https://open.spotify.com/embed${u.pathname}`;
+      } catch { return null; }
     };
-    const NOTES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
-    const updateTuner = () => {
-      if (!tunerActive) return;
-      const buf = new Float32Array(analyser.fftSize);
-      analyser.getFloatTimeDomainData(buf);
-      const freq = autoCorrelate(buf, audioCtx.sampleRate);
-      if (freq > 50 && freq < 1200) {
-        const noteNum = 12 * (Math.log(freq / 440) / Math.log(2)) + 69;
-        const rounded = Math.round(noteNum);
-        const cents = Math.floor((noteNum - rounded) * 100);
-        document.getElementById("tuner-note-display").textContent = NOTES[(rounded + 120) % 12];
-        document.getElementById("tuner-freq-display").textContent = `${freq.toFixed(1)} Hz`;
-        document.getElementById("tuner-needle").style.left = `${Math.max(0, Math.min(100, 50 + cents))}%`;
-        document.getElementById("tuner-status-text").textContent = Math.abs(cents) <= 5 ? "TAM AKORT!" : `${cents > 0 ? "+" : ""}${cents}¢`;
-      }
-      requestAnimationFrame(updateTuner);
+    const renderSpotify = () => {
+      const list = document.getElementById("spotify-list");
+      const empty = document.getElementById("spotify-empty");
+      if (!list || !empty) return;
+      list.innerHTML = "";
+      const items = appData.spotifyPlaylists || [];
+      empty.classList.toggle("hidden", items.length > 0);
+      items.forEach((url, idx) => {
+        const embed = toSpotifyEmbed(url);
+        if (!embed) return;
+        const wrap = document.createElement("div");
+        wrap.className = "rounded-2xl overflow-hidden border bg-black/20 relative";
+        wrap.style.borderColor = "var(--custom-border)";
+        wrap.innerHTML = `<iframe src="${embed}" width="100%" height="152" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe><button type="button" class="absolute top-2 right-2 px-2 py-0.5 rounded-lg bg-rose-600/90 text-white text-[10px] font-bold">Sil</button>`;
+        wrap.querySelector("button").addEventListener("click", () => {
+          appData.spotifyPlaylists.splice(idx, 1);
+          saveData();
+          renderSpotify();
+        });
+        list.appendChild(wrap);
+      });
     };
-    document.getElementById("tuner-toggle-btn").addEventListener("click", async (e) => {
-      if (tunerActive) {
-        tunerActive = false;
-        micStream?.getTracks().forEach(t => t.stop());
-        e.target.textContent = "Mikrofonu Başlat";
-        document.getElementById("tuner-status-text").textContent = "Durduruldu";
-      } else {
-        try {
-          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-          micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-          const src = audioCtx.createMediaStreamSource(micStream);
-          analyser = audioCtx.createAnalyser();
-          analyser.fftSize = 2048;
-          src.connect(analyser);
-          tunerActive = true;
-          e.target.textContent = "Durdur";
-          document.getElementById("tuner-status-text").textContent = "Dinleniyor...";
-          updateTuner();
-        } catch {
-          showToast("Mikrofon izni verilmedi.", "error");
+    document.getElementById("spotify-form")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = document.getElementById("spotify-url-input");
+      const url = input.value.trim();
+      if (!toSpotifyEmbed(url)) return showToast("Geçerli bir Spotify playlist/şarkı linki girin.", "error");
+      if (!appData.spotifyPlaylists) appData.spotifyPlaylists = [];
+      appData.spotifyPlaylists.unshift(url);
+      input.value = "";
+      saveData();
+      renderSpotify();
+      showToast("Spotify playlist eklendi!", "success");
+    });
+
+    // AI ARAŞTIRMA (Gemini 3 Flash + Google Search + Gemini 3.1 Flash Lite Image)
+    const GEMINI_API_KEY = "";
+    const renderAiChat = () => {
+      const box = document.getElementById("ai-chat-box");
+      if (!box) return;
+      box.innerHTML = "";
+      (appData.aiHistory || []).forEach(msg => {
+        const wrap = document.createElement("div");
+        wrap.className = `flex ${msg.role === "user" ? "justify-end" : "justify-start"}`;
+        const b = document.createElement("div");
+        b.className = `max-w-[85%] p-3 rounded-2xl text-xs whitespace-pre-wrap ${msg.role === "user" ? "btn-accent" : "surface-card border"}`;
+        if (msg.imageUrl) {
+          const img = document.createElement("img");
+          img.src = msg.imageUrl;
+          img.className = "rounded-xl max-h-64 w-auto mb-2";
+          b.appendChild(img);
         }
+        if (msg.text) {
+          const p = document.createElement("p");
+          p.textContent = msg.text;
+          b.appendChild(p);
+        }
+        wrap.appendChild(b);
+        box.appendChild(wrap);
+      });
+      box.scrollTop = box.scrollHeight;
+    };
+
+    const callGeminiSearch = async (userQuery) => {
+      const seenContext = (appData.aiSeenWords || []).slice(-100).join(", ");
+      const archiveContext = (appData.archive || []).slice(0, 20).map(a => a.text).join("; ");
+      const systemPrompt = `Sen güncel internet araması yapabilen bir araştırma asistanısın. Planlama yapma, doğrudan sorulan bilgiyi araştırıp net cevap ver. Eğer kullanıcı YDS kelime isterse DAHA ÖNCE VERİLEN şu kelimeleri KESİNLİKLE TEKRAR ETME: [${seenContext || "yok"}]. Geçmiş arşiv özeti: [${archiveContext || "yok"}]. Türkçe cevap ver.`;
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${GEMINI_API_KEY}`;
+      const res = await fetch(apiUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: userQuery }] }],
+          tools: [{ google_search: {} }],
+          systemInstruction: { parts: [{ text: systemPrompt }] }
+        })
+      });
+      const data = await res.json();
+      return data?.candidates?.[0]?.content?.parts?.[0]?.text || "Şu an yanıt alınamadı, lütfen tekrar deneyin.";
+    };
+
+    const callGeminiImage = async (promptText) => {
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite-image:generateContent?key=${GEMINI_API_KEY}`;
+      const res = await fetch(apiUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: promptText }] }],
+          generationConfig: { responseModalities: ["TEXT", "IMAGE"] }
+        })
+      });
+      const data = await res.json();
+      const b64 = data?.candidates?.[0]?.content?.parts?.find(p => p.inlineData)?.inlineData?.data;
+      return b64 ? `data:image/png;base64,${b64}` : null;
+    };
+
+    document.getElementById("ai-form")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const input = document.getElementById("ai-input");
+      const q = input.value.trim();
+      if (!q) return;
+      input.value = "";
+      if (!appData.aiHistory) appData.aiHistory = [];
+      appData.aiHistory.push({ role: "user", text: q });
+      renderAiChat();
+      const btn = document.getElementById("ai-search-btn");
+      btn.disabled = true; btn.textContent = "Araştırılıyor...";
+      try {
+        const answer = await callGeminiSearch(q);
+        if (/yds|kelime/i.test(q)) {
+          if (!appData.aiSeenWords) appData.aiSeenWords = [];
+          const matches = answer.match(/\b[a-zA-Z]{4,}\b/g) || [];
+          matches.slice(0, 15).forEach(w => { if (!appData.aiSeenWords.includes(w.toLowerCase())) appData.aiSeenWords.push(w.toLowerCase()); });
+        }
+        appData.aiHistory.push({ role: "ai", text: answer });
+        saveData();
+        renderAiChat();
+      } catch (err) {
+        appData.aiHistory.push({ role: "ai", text: "Bağlantı hatası: " + (err?.message || "Tekrar dene.") });
+        renderAiChat();
+      } finally {
+        btn.disabled = false; btn.textContent = "Araştır";
       }
     });
 
-    // MESAJLAŞMA (Sadece Yönetici ↔ Kullanıcı)
+    document.getElementById("ai-image-btn")?.addEventListener("click", async () => {
+      const input = document.getElementById("ai-input");
+      const prompt = input.value.trim();
+      if (!prompt) return showToast("Görsel için bir açıklama yazın.", "error");
+      input.value = "";
+      if (!appData.aiHistory) appData.aiHistory = [];
+      appData.aiHistory.push({ role: "user", text: `🎨 Görsel: ${prompt}` });
+      renderAiChat();
+      const btn = document.getElementById("ai-image-btn");
+      btn.disabled = true; btn.textContent = "Üretiliyor...";
+      try {
+        const imgUrl = await callGeminiImage(prompt);
+        if (imgUrl) {
+          appData.aiHistory.push({ role: "ai", imageUrl: imgUrl, text: "Görsel hazır." });
+        } else {
+          appData.aiHistory.push({ role: "ai", text: "Görsel oluşturulamadı, farklı bir açıklama deneyin." });
+        }
+        saveData();
+        renderAiChat();
+      } catch (err) {
+        appData.aiHistory.push({ role: "ai", text: "Görsel hatası: " + (err?.message || "Tekrar dene.") });
+        renderAiChat();
+      } finally {
+        btn.disabled = false; btn.textContent = "Görsel Üret";
+      }
+    });
+
+    document.getElementById("ai-archive-now-btn")?.addEventListener("click", () => {
+      const hist = appData.aiHistory || [];
+      if (!hist.length) return showToast("Arşivlenecek AI sohbeti yok.");
+      const summary = hist.filter(h => h.role === "user").map(h => h.text).slice(-3).join(" | ");
+      appData.archive.unshift({ text: `AI Araştırma: ${summary}`, date: new Date().toLocaleDateString("tr-TR") });
+      appData.aiHistory = [];
+      saveData();
+      renderAiChat();
+      renderArchive();
+      showToast("AI sohbeti arşive kaydedildi!", "success");
+    });
+
+    // MOD BÖLÜMÜ (Gizli Yönetici Cevabı)
+    const loadUserMoods = async () => {
+      const list = document.getElementById("mood-list");
+      const empty = document.getElementById("mood-empty");
+      if (!list || !empty) return;
+      list.innerHTML = "";
+      let items = [];
+      if (currentUser && !isOfflineMode) {
+        try {
+          const snap = await getDocs(collection(db, "moods"));
+          snap.forEach(d => {
+            const m = d.data();
+            if (m.uid === currentUser.uid) items.push(m);
+          });
+        } catch (err) {
+          console.warn("Modlar okunamadı:", err);
+          items = appData.moods || [];
+        }
+      } else {
+        items = appData.moods || [];
+      }
+      items.forEach(m => {
+        const card = document.createElement("div");
+        card.className = "p-3.5 rounded-2xl bg-slate-500/10 space-y-2 text-xs";
+        card.innerHTML = `<p class="font-semibold">${m.text}</p>${m.reply ? `<div class="p-2.5 rounded-xl bg-accent-soft border border-indigo-500/20"><p class="text-[10px] font-bold text-accent mb-0.5">Asistan Yanıtı</p><p>${m.reply}</p></div>` : `<p class="text-[10px] surface-muted">Yanıt bekleniyor...</p>`}`;
+        list.appendChild(card);
+      });
+      empty.classList.toggle("hidden", items.length > 0);
+    };
+    document.getElementById("mood-form")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const input = document.getElementById("mood-input");
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = "";
+      const newMood = {
+        uid: currentUser?.uid || "offline",
+        name: currentUser?.displayName || currentUser?.email || "Misafir",
+        text,
+        reply: "",
+        createdAt: new Date().toISOString()
+      };
+      if (!appData.moods) appData.moods = [];
+      appData.moods.unshift(newMood);
+      saveLocal();
+      if (currentUser && !isOfflineMode) {
+        try {
+          await addDoc(collection(db, "moods"), {
+            uid: currentUser.uid,
+            name: currentUser.displayName || currentUser.email,
+            text,
+            reply: "",
+            createdAt: serverTimestamp()
+          });
+          showToast("Mod paylaşımın iletildi.", "success");
+        } catch (err) {
+          showToast("Yerel kaydedildi (Bulut izni: " + (err?.code || "hata") + ")", "info");
+        }
+      } else {
+        showToast("Mod paylaşımın kaydedildi.", "success");
+      }
+      loadUserMoods();
+    });
+    const loadAdminMoods = async () => {
+      if (!isAdminUser()) return;
+      const list = document.getElementById("admin-mood-list");
+      const empty = document.getElementById("admin-mood-empty");
+      if (!list) return;
+      list.innerHTML = "";
+      if (isOfflineMode) {
+        if (empty) {
+          empty.textContent = "Mod takibi için çevrimiçi yönetici hesabıyla giriş yapın.";
+          empty.classList.remove("hidden");
+        }
+        return;
+      }
+      try {
+        const snap = await getDocs(collection(db, "moods"));
+        const rows = [];
+        snap.forEach(d => rows.push({ id: d.id, ...d.data() }));
+        rows.sort((a, b) => {
+          const ta = a.createdAt?.seconds ? a.createdAt.seconds * 1000 : new Date(a.createdAt || 0).getTime();
+          const tb = b.createdAt?.seconds ? b.createdAt.seconds * 1000 : new Date(b.createdAt || 0).getTime();
+          return tb - ta;
+        });
+        if (empty) empty.classList.toggle("hidden", rows.length > 0);
+        rows.forEach(m => {
+          const card = document.createElement("div");
+          card.className = "p-3.5 rounded-xl bg-slate-500/10 border space-y-2 text-xs";
+          card.style.borderColor = "var(--custom-border)";
+          card.innerHTML = `
+            <div class="flex items-center justify-between">
+              <p class="font-bold text-accent">${m.name || m.uid || "Kullanıcı"}</p>
+              <span class="text-[10px] surface-muted">${m.reply ? "✓ Yanıtlandı" : "● Yanıt Bekliyor"}</span>
+            </div>
+            <p class="leading-relaxed">${m.text || ""}</p>
+            <div class="flex gap-2">
+              <input type="text" value="${(m.reply || "").replace(/"/g, "&quot;")}" placeholder="Gizli asistan yanıtı yaz..." class="surface-input flex-1 px-2.5 py-1.5 rounded-lg border text-xs" />
+              <button type="button" class="btn-accent px-3 py-1.5 rounded-lg text-[11px] font-bold">Yanıtla</button>
+            </div>`;
+          card.querySelector("button").addEventListener("click", async () => {
+            const val = card.querySelector("input").value.trim();
+            if (!val) return showToast("Lütfen bir yanıt yazın.", "error");
+            try {
+              await setDoc(doc(db, "moods", m.id), { reply: val, repliedAt: new Date().toISOString() }, { merge: true });
+              showToast("Gizli yanıt kaydedildi.", "success");
+              loadAdminMoods();
+            } catch (err) {
+              showToast("Yanıt kaydedilemedi: " + (err?.message || "Yetki hatası"), "error");
+            }
+          });
+          list.appendChild(card);
+        });
+      } catch (err) {
+        console.warn("Modlar okunamadı:", err);
+        if (empty) {
+          empty.textContent = "Mod paylaşımları şu an okunamıyor. Firestore Kuralları'na moods iznini ekleyin.";
+          empty.classList.remove("hidden");
+        }
+      }
+    };
+    document.getElementById("admin-mood-refresh-btn")?.addEventListener("click", loadAdminMoods);
+
+    // Yönetici Alt Sekme Geçişi (3 Bölüm)
+    const switchAdminSubtab = (sub) => {
+      document.querySelectorAll(".admin-section").forEach(s => s.classList.add("hidden"));
+      document.getElementById(`admin-section-${sub}`)?.classList.remove("hidden");
+      document.querySelectorAll(".admin-subtab-btn").forEach(b => {
+        const active = b.dataset.adminSubtab === sub;
+        b.className = active
+          ? "admin-subtab-btn btn-accent py-2.5 px-3 rounded-xl text-xs font-bold transition"
+          : "admin-subtab-btn py-2.5 px-3 rounded-xl text-xs font-bold bg-slate-500/10 hover:bg-slate-500/20 transition";
+      });
+      if (sub === "users") loadAdminUsers();
+      if (sub === "messages") loadAdminPeerRooms();
+      if (sub === "moods") loadAdminMoods();
+    };
+    document.querySelectorAll(".admin-subtab-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchAdminSubtab(btn.dataset.adminSubtab));
+    });
+
+    // MESAJLAŞMA (Sadece Yönetici ↔ Kullanıcı + @etiket İzin Sistemi)
+    let activePeerRoomId = null;
     const initChat = async () => {
       if (!currentUser || isOfflineMode) return;
       if (isAdminUser()) {
         document.getElementById("chat-users-sidebar").classList.remove("hidden");
-        document.getElementById("chat-main-area").className = "lg:col-span-8 flex flex-col h-[30rem] rounded-2xl bg-slate-500/5 border relative overflow-hidden";
+        document.getElementById("chat-peer-sidebar").classList.add("hidden");
+        document.getElementById("chat-main-area").className = "lg:col-span-8 flex flex-col h-[28rem] rounded-2xl bg-slate-500/5 border relative overflow-hidden";
         const snap = await getDocs(collection(db, "users"));
         const list = document.getElementById("chat-users-list");
         list.innerHTML = "";
-        snap.forEach(d => {
-          const u = d.data();
+        const usersArr = [];
+        snap.forEach(d => usersArr.push({ id: d.id, ...d.data() }));
+        usersArr.sort((a, b) => (appData.pinnedThreads?.includes(b.id) ? 1 : 0) - (appData.pinnedThreads?.includes(a.id) ? 1 : 0));
+        usersArr.forEach(u => {
+          const isPinned = appData.pinnedThreads?.includes(u.id);
+          const isMuted = appData.mutedThreads?.includes(u.id);
+          const row = document.createElement("div");
+          row.className = "p-2.5 rounded-xl bg-slate-500/10 space-y-1.5";
           const b = document.createElement("button");
           b.type = "button";
-          b.className = "w-full text-left p-2.5 rounded-xl bg-slate-500/10 hover:bg-accent-soft text-xs font-bold truncate";
-          b.textContent = u.displayName || u.email || d.id;
+          b.className = "w-full text-left text-xs font-bold truncate";
+          b.textContent = `${isPinned ? "📌 " : ""}${isMuted ? "🔇 " : ""}${u.displayName || u.email || u.id}`;
           b.addEventListener("click", () => {
             document.getElementById("chat-active-title").textContent = u.displayName || u.email;
-            subscribeChat(d.id);
+            subscribeChat(u.id, "chats");
           });
-          list.appendChild(b);
+          const actions = document.createElement("div");
+          actions.className = "flex gap-1.5 text-[10px]";
+          actions.innerHTML = `<button type="button" class="px-2 py-0.5 rounded bg-slate-500/20 pin-btn">${isPinned ? "Sabiti Kaldır" : "Başa Sabitle"}</button><button type="button" class="px-2 py-0.5 rounded bg-slate-500/20 mute-btn">${isMuted ? "Sesi Aç" : "Sustur"}</button><button type="button" class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-400 clear-btn">Mesajları Sil</button>`;
+          actions.querySelector(".pin-btn").addEventListener("click", () => {
+            if (!appData.pinnedThreads) appData.pinnedThreads = [];
+            appData.pinnedThreads = isPinned ? appData.pinnedThreads.filter(x => x !== u.id) : [...appData.pinnedThreads, u.id];
+            saveData(); initChat();
+          });
+          actions.querySelector(".mute-btn").addEventListener("click", () => {
+            if (!appData.mutedThreads) appData.mutedThreads = [];
+            appData.mutedThreads = isMuted ? appData.mutedThreads.filter(x => x !== u.id) : [...appData.mutedThreads, u.id];
+            saveData(); initChat();
+          });
+          actions.querySelector(".clear-btn").addEventListener("click", async () => {
+            const ms = await getDocs(collection(db, "chats", u.id, "messages"));
+            ms.forEach(m => deleteDoc(doc(db, "chats", u.id, "messages", m.id)));
+            showToast("Sohbet mesajları silindi.", "success");
+          });
+          row.appendChild(b);
+          row.appendChild(actions);
+          list.appendChild(row);
         });
       } else {
         document.getElementById("chat-users-sidebar").classList.add("hidden");
-        document.getElementById("chat-main-area").className = "lg:col-span-12 flex flex-col h-[30rem] rounded-2xl bg-slate-500/5 border relative overflow-hidden";
-        subscribeChat(currentUser.uid);
+        document.getElementById("chat-peer-sidebar").classList.remove("hidden");
+        document.getElementById("chat-main-area").className = "lg:col-span-8 flex flex-col h-[28rem] rounded-2xl bg-slate-500/5 border relative overflow-hidden";
+        const plist = document.getElementById("chat-peer-list");
+        plist.innerHTML = "";
+        const admBtn = document.createElement("button");
+        admBtn.type = "button";
+        admBtn.className = "w-full text-left p-2.5 rounded-xl bg-accent-soft text-accent text-xs font-bold";
+        admBtn.textContent = "Yönetici ile Sohbet";
+        admBtn.addEventListener("click", () => {
+          document.getElementById("chat-active-title").textContent = "Yönetici ile Sohbet";
+          subscribeChat(currentUser.uid, "chats");
+        });
+        plist.appendChild(admBtn);
+        try {
+          const psnap = await getDocs(collection(db, "peer_rooms"));
+          psnap.forEach(d => {
+            const r = d.data();
+            if (r.status === "approved" && (r.participants || []).includes(currentUser.uid)) {
+              const b = document.createElement("button");
+              b.type = "button";
+              b.className = "w-full text-left p-2.5 rounded-xl bg-slate-500/10 hover:bg-emerald-500/15 text-xs font-bold truncate";
+              b.textContent = r.title || "Özel Sohbet";
+              b.addEventListener("click", () => {
+                document.getElementById("chat-active-title").textContent = r.title || "Özel Sohbet";
+                subscribeChat(d.id, "peer_rooms");
+              });
+              plist.appendChild(b);
+            }
+          });
+        } catch {}
+        subscribeChat(currentUser.uid, "chats");
       }
     };
 
-    const subscribeChat = (threadId) => {
+    let activeChatCollection = "chats";
+    const subscribeChat = (threadId, colName = "chats") => {
       activeChatThreadId = threadId;
+      activeChatCollection = colName;
       if (unsubChat) unsubChat();
-      const q = query(collection(db, "chats", threadId, "messages"), orderBy("createdAt", "asc"));
+      const q = query(collection(db, colName, threadId, "messages"), orderBy("createdAt", "asc"));
       unsubChat = onSnapshot(q, (snap) => {
         const box = document.getElementById("chat-messages-box");
         box.innerHTML = "";
@@ -2075,16 +1696,47 @@
             vid.controls = true;
             vid.className = "rounded-xl max-h-56 w-auto mb-1";
             bubble.appendChild(vid);
-          } else if (m.type === "audio" && m.mediaData) {
-            const aud = document.createElement("audio");
-            aud.src = m.mediaData;
-            aud.controls = true;
-            aud.className = "max-w-full mb-1";
-            bubble.appendChild(aud);
           } else {
             const p = document.createElement("p");
             p.textContent = m.text || "";
             bubble.appendChild(p);
+          }
+          // Yönetici için @etiket mesajlarında Onayla / Reddet butonları
+          if (isAdminUser() && colName === "chats" && !mine && m.mentionTag && !m.mentionStatus) {
+            const act = document.createElement("div");
+            act.className = "flex gap-1.5 mt-2";
+            act.innerHTML = `<button type="button" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[10px] font-bold approve-btn">Onayla</button><button type="button" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[10px] font-bold reject-btn">Reddet</button>`;
+            act.querySelector(".approve-btn").addEventListener("click", async () => {
+              const usersSnap = await getDocs(collection(db, "users"));
+              let targetUser = null;
+              usersSnap.forEach(uDoc => {
+                const em = (uDoc.data().email || "").toLowerCase();
+                if (em.startsWith(m.mentionTag.toLowerCase() + "@")) targetUser = { id: uDoc.id, ...uDoc.data() };
+              });
+              if (!targetUser) return showToast(`@${m.mentionTag} kullanıcısı bulunamadı.`, "error");
+              const pairIds = [m.senderUid, targetUser.id].sort();
+              const roomId = pairIds.join("_");
+              const senderName = (m.senderEmail || "Kullanıcı").split("@")[0];
+              const targetName = targetUser.displayName || (targetUser.email || "").split("@")[0];
+              await setDoc(doc(db, "peer_rooms", roomId), {
+                title: `${senderName} & ${targetName}`,
+                participants: pairIds,
+                status: "approved",
+                updatedAt: new Date().toISOString()
+              }, { merge: true });
+              await setDoc(doc(db, colName, threadId, "messages", d.id), { mentionStatus: "approved" }, { merge: true });
+              showToast(`Onaylandı: ${senderName} & ${targetName}`, "success");
+            });
+            act.querySelector(".reject-btn").addEventListener("click", async () => {
+              await setDoc(doc(db, colName, threadId, "messages", d.id), { mentionStatus: "rejected" }, { merge: true });
+              showToast("İstek reddedildi.", "info");
+            });
+            bubble.appendChild(act);
+          } else if (m.mentionStatus) {
+            const st = document.createElement("span");
+            st.className = "text-[10px] font-bold block mt-1 opacity-80";
+            st.textContent = m.mentionStatus === "approved" ? "✓ Onaylandı" : "✕ Reddedildi";
+            bubble.appendChild(st);
           }
           if (mine || isAdminUser()) {
             const del = document.createElement("button");
@@ -2094,7 +1746,7 @@
             del.addEventListener("click", (ev) => {
               ev.preventDefault();
               ev.stopPropagation();
-              deleteDoc(doc(db, "chats", threadId, "messages", d.id));
+              deleteDoc(doc(db, colName, threadId, "messages", d.id));
             });
             bubble.appendChild(del);
           }
@@ -2109,8 +1761,11 @@
       if (!activeChatThreadId || !currentUser || isOfflineMode) {
         return showToast("Mesaj göndermek için çevrimiçi giriş yapmalısınız.", "error");
       }
-      await addDoc(collection(db, "chats", activeChatThreadId, "messages"), {
+      const match = (payload.text || "").match(/^@([a-zA-Z0-9._-]+)/);
+      const extra = match ? { mentionTag: match[1] } : {};
+      await addDoc(collection(db, activeChatCollection, activeChatThreadId, "messages"), {
         ...payload,
+        ...extra,
         senderUid: currentUser.uid,
         senderEmail: currentUser.email,
         createdAt: serverTimestamp()
@@ -2126,26 +1781,13 @@
       await sendChatPayload({ type: "text", text });
     });
 
-    // Yüzlerce Emoji & Sticker Paneli
-    const STICKERS = [
-      "😀","😃","😄","😁","😆","😅","🤣","😂","🙂","🙃","😉","😊","😇","🥰","😍","🤩","😘","😗","😚","😙",
-      "😋","😛","😜","🤪","😝","🤑","🤗","🤭","🤫","🤔","🤐","🤨","😐","😑","😶","😏","😒","🙄","😬","🤥",
-      "😌","😔","😪","🤤","😴","😷","🤒","🤕","🤢","🤮","🤧","🥵","🥶","🥴","😵","🤯","🤠","🥳","😎","🤓",
-      "🧐","😕","😟","🙁","☹️","😮","😯","😲","😳","🥺","😦","😧","😨","😰","😥","😢","😭","😱","😖","😣",
-      "😞","😓","😩","😫","🥱","😤","😡","😠","🤬","😈","👿","💀","☠️","💩","🤡","👹","👺","👻","👽","👾",
-      "🤖","😺","😸","😹","😻","😼","😽","🙀","😿","😾","👋","🤚","🖐️","✋","🖖","👌","🤌","🤏","✌️","🤞",
-      "🤟","🤘","🤙","👈","👉","👆","🖕","👇","☝️","👍","👎","✊","👊","🤛","🤜","👏","🙌","👐","🤲","🤝",
-      "🙏","✍️","💅","🤳","💪","🦾","🦿","🦵","🦶","👂","🦻","👃","🧠","🫀","🫁","🦷","🦴","👀","👁️","👅",
-      "❤️","🧡","💛","💚","💙","💜","🖤","🤍","🤎","💔","❣️","💕","💞","💓","💗","💖","💘","💝","💟","☮️",
-      "🔥","✨","🌟","💫","💥","💢","💦","💨","🕳️","💣","💬","👁️‍🗨️","🗨️","🗯️","💭","💤","🎉","🎊","🎈","🎁",
-      "🏆","🥇","🥈","🥉","⚽","🏀","🏈","⚾","🥎","🎾","🏐","🏉","🥏","🎱","🪀","🏓","🏸","🏒","🏑","🥍",
-      "🎸","🎹","🎺","🎻","🪕","🥁","🪘","🎧","🎤","🎼","🎵","🎶","📚","📖","📝","✏️","🖊️","🖋️","🖌️","🖍️"
-    ];
+    // Sticker Paneli
+    const STICKERS = ["😀", "😂", "🥰", "😎", "🔥", "🎉", "🙏", "👍", "❤️", "✨", "👏", "🤝", "🎵", "📚", "💪"];
     const stickerGrid = document.getElementById("chat-sticker-grid");
     STICKERS.forEach(st => {
       const b = document.createElement("button");
       b.type = "button";
-      b.className = "p-1 rounded-xl hover:bg-slate-500/15 transition";
+      b.className = "p-1.5 rounded-xl hover:bg-slate-500/15 transition";
       b.textContent = st;
       b.addEventListener("click", async (e) => {
         e.preventDefault();
@@ -2167,40 +1809,7 @@
       document.getElementById("chat-sticker-panel").classList.add("hidden");
     });
 
-    // Canlı Ses Kaydı Gönderme
-    let mediaRecorder = null, audioChunks = [];
-    document.getElementById("chat-audio-btn").addEventListener("click", async (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      if (mediaRecorder && mediaRecorder.state === "recording") {
-        mediaRecorder.stop();
-        e.currentTarget.classList.remove("bg-rose-600", "text-white");
-        return;
-      }
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        audioChunks = [];
-        mediaRecorder = new MediaRecorder(stream);
-        mediaRecorder.ondataavailable = (ev) => audioChunks.push(ev.data);
-        mediaRecorder.onstop = () => {
-          stream.getTracks().forEach(t => t.stop());
-          const blob = new Blob(audioChunks, { type: "audio/webm" });
-          const reader = new FileReader();
-          reader.onload = async () => {
-            await sendChatPayload({ type: "audio", mediaData: reader.result, text: "Sesli Mesaj" });
-            showToast("Sesli mesaj gönderildi!", "success");
-          };
-          reader.readAsDataURL(blob);
-        };
-        mediaRecorder.start();
-        e.currentTarget.classList.add("bg-rose-600", "text-white");
-        showToast("Ses kaydediliyor... Bitirmek için tekrar mikrofona basın.");
-      } catch {
-        showToast("Mikrofon izni verilmedi.", "error");
-      }
-    });
-
-    // Anlık Kamera
+    // Anlık Kamera (Fotoğraf Çekip Gönderme)
     let chatCamStream = null;
     const closeChatCamera = () => {
       chatCamStream?.getTracks().forEach(t => t.stop());
@@ -2277,36 +1886,7 @@
       }
     });
 
-    // AYARLAR KAYIT BUTONLARI & İZİNLER
-    document.getElementById("save-archive-time-btn").addEventListener("click", () => {
-      const val = document.getElementById("setting-archive-time").value || "23:59";
-      appData.settings.archiveTime = val;
-      applySettings();
-      saveData();
-      showToast(`Otomatik arşiv saati ${val} olarak kaydedildi!`, "success");
-    });
-
-    document.getElementById("theme-toggle-btn").addEventListener("click", () => {
-      appData.settings.theme = appData.settings.theme === "light" ? "dark" : "light";
-      applySettings();
-      saveData();
-    });
-
-    document.getElementById("save-theme-btn").addEventListener("click", () => {
-      appData.settings.primary = document.getElementById("color-primary").value;
-      appData.settings.bg = document.getElementById("color-bg").value;
-      appData.settings.card = document.getElementById("color-card").value;
-      appData.settings.greeting = document.getElementById("setting-greeting").value.trim() || "Hoş geldin";
-      appData.settings.fontSize = document.getElementById("setting-font-size").value;
-      applySettings();
-      saveData();
-      showToast("Ayarlar kaydedildi!", "success");
-    });
-
-    document.getElementById("reset-theme-btn").addEventListener("click", () => {
-      window.applyPresetTheme("indigo");
-    });
-
+    // AYARLAR & İZİNLER
     const updatePermUI = () => {
       const setBadge = (id, key) => {
         const el = document.getElementById(id);
@@ -2338,7 +1918,6 @@
           appData.location = { lat: pos.coords.latitude, lng: pos.coords.longitude };
           localStorage.setItem("gzm_perm_loc", "granted");
           updatePermUI();
-          initWeatherWidget();
           saveData();
           showToast("Konum izni verildi ve kaydedildi!", "success");
         },
@@ -2402,10 +1981,26 @@
       }
     };
 
-    document.getElementById("perm-location-btn").addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); requestLocationPerm(); });
-    document.getElementById("perm-camera-btn").addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); requestCameraPerm(); });
-    document.getElementById("perm-mic-btn").addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); requestMicPerm(); });
-    document.getElementById("perm-notif-btn").addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); requestNotifPerm(); });
+    document.getElementById("perm-location-btn").addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      requestLocationPerm();
+    });
+    document.getElementById("perm-camera-btn").addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      requestCameraPerm();
+    });
+    document.getElementById("perm-mic-btn").addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      requestMicPerm();
+    });
+    document.getElementById("perm-notif-btn").addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      requestNotifPerm();
+    });
     document.getElementById("perm-all-btn").addEventListener("click", async (e) => {
       e.preventDefault();
       e.stopPropagation();
@@ -2416,7 +2011,7 @@
     });
     updatePermUI();
 
-    // YÖNETİCİ PANELİ (Sadece Diğer Kullanıcıların İsim Kutuları & Tüm Detayları)
+    // YÖNETİCİ PANELİ
     const loadAdminUsers = async () => {
       if (!isAdminUser()) return;
       const grid = document.getElementById("admin-users-grid");
@@ -2430,11 +2025,9 @@
       }
       try {
         const snap = await getDocs(collection(db, "users"));
-        let count = 0;
+        empty.classList.toggle("hidden", !snap.empty);
         snap.forEach((d) => {
           const u = d.data();
-          if (u.email && u.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()) return;
-          count++;
           const card = document.createElement("button");
           card.type = "button";
           card.className = "text-left p-4 rounded-2xl bg-slate-500/10 hover:bg-accent-soft border transition space-y-1";
@@ -2442,12 +2035,11 @@
           card.innerHTML = `
             <p class="font-bold text-sm truncate">${u.displayName || "İsimsiz Kullanıcı"}</p>
             <p class="text-[11px] surface-muted truncate">${u.email || d.id}</p>
-            <p class="text-[10px] text-accent font-semibold pt-1">Tüm bilgilerini gör →</p>
+            <p class="text-[10px] text-accent font-semibold pt-1">Detayları gör →</p>
           `;
           card.addEventListener("click", () => showAdminUserDetail(u));
           grid.appendChild(card);
         });
-        empty.classList.toggle("hidden", count > 0);
       } catch (e) {
         empty.textContent = "Kullanıcılar yüklenemedi: " + e.message;
         empty.classList.remove("hidden");
@@ -2462,23 +2054,19 @@
       const locText = u.location
         ? `<a href="https://www.google.com/maps?q=${u.location.lat},${u.location.lng}" target="_blank" class="text-accent underline">${u.location.lat.toFixed(5)}, ${u.location.lng.toFixed(5)} (Haritada Aç)</a>`
         : "Konum paylaşılmadı";
-      const tasksHtml = (u.tasks || []).map(t => `<li class="space-y-0.5"><p>${t.done ? "✓" : "○"} <strong>${t.text}</strong> (${t.startTime || ""} - ${t.endTime || ""})</p><p class="surface-muted">${t.researchText || ""}</p></li>`).join("") || "<li class='surface-muted'>Kayıt yok</li>";
-      const journalHtml = (u.journalEntries || []).map(j => `<li class="p-2 rounded bg-slate-500/10"><span class="text-[10px] surface-muted">${j.time}</span><pre class="whitespace-pre-wrap font-sans mt-0.5">${j.content}</pre></li>`).join("") || "<li class='surface-muted'>Kayıt yok</li>";
-      const moodHtml = (u.moodLogs || []).map(m => `<li class="p-2 rounded bg-slate-500/10"><strong>[${m.mood}]</strong> ${m.time}<br/>Girdi: ${m.user}<br/>Çıktı: ${m.ai}</li>`).join("") || "<li class='surface-muted'>Kayıt yok</li>";
+      const tasksHtml = (u.tasks || []).map(t => `<li>${t.done ? "✓" : "○"} ${t.text}</li>`).join("") || "<li class='surface-muted'>Kayıt yok</li>";
       const goalsHtml = (u.goals || []).map(g => `<li>• ${g.text} (${g.category || ""})</li>`).join("") || "<li class='surface-muted'>Kayıt yok</li>";
-      const archiveHtml = (u.archive || []).map(a => `<li>• ${a.text} (${a.completed === false ? "Tamamlanamadı" : "Tamamlandı"} - ${a.date || ""})</li>`).join("") || "<li class='surface-muted'>Kayıt yok</li>";
+      const archiveHtml = (u.archive || []).map(a => `<li>• ${a.text} (${a.date || ""})</li>`).join("") || "<li class='surface-muted'>Kayıt yok</li>";
       const eventsEntries = Object.entries(u.customEvents || {}).flatMap(([date, list]) => (list || []).map(ev => `<li>• ${date}: ${ev}</li>`));
       const eventsHtml = eventsEntries.join("") || "<li class='surface-muted'>Kayıt yok</li>";
 
       body.innerHTML = `
-        <div class="p-3 rounded-xl bg-slate-500/10 space-y-1"><p class="font-bold">📍 Konum</p><p>${locText}</p></div>
-        <div class="p-3 rounded-xl bg-slate-500/10 space-y-1"><p class="font-bold">🕒 Son Etkinlik Zamanı</p><p class="surface-muted">${u.updatedAt ? new Date(u.updatedAt).toLocaleString("tr-TR") : "--"}</p></div>
-        <div class="p-3 rounded-xl bg-slate-500/10 space-y-1"><p class="font-bold">📓 Günlük Yazıları (Noktası Virgülüne)</p><ul class="space-y-1">${journalHtml}</ul></div>
-        <div class="p-3 rounded-xl bg-slate-500/10 space-y-1"><p class="font-bold">🎭 Mod Sohbet Girdi/Çıktıları</p><ul class="space-y-1">${moodHtml}</ul></div>
-        <div class="p-3 rounded-xl bg-slate-500/10 space-y-1"><p class="font-bold">🧠 Günlük Hedefler &amp; AI Araştırmaları</p><ul class="space-y-1">${tasksHtml}</ul></div>
-        <div class="p-3 rounded-xl bg-slate-500/10 space-y-1"><p class="font-bold">🎯 Uzun Vadeli Hedefler</p><ul class="space-y-0.5">${goalsHtml}</ul></div>
-        <div class="p-3 rounded-xl bg-slate-500/10 space-y-1"><p class="font-bold">📦 Arşiv</p><ul class="space-y-0.5">${archiveHtml}</ul></div>
-        <div class="p-3 rounded-xl bg-slate-500/10 space-y-1"><p class="font-bold">📅 Takvim Notları</p><ul class="space-y-0.5">${eventsHtml}</ul></div>
+        <div class="p-3 rounded-xl bg-slate-500/10 space-y-1"><p class="font-bold">Konum</p><p>${locText}</p></div>
+        <div class="p-3 rounded-xl bg-slate-500/10 space-y-1"><p class="font-bold">Son Güncelleme</p><p class="surface-muted">${u.updatedAt ? new Date(u.updatedAt).toLocaleString("tr-TR") : "--"}</p></div>
+        <div class="p-3 rounded-xl bg-slate-500/10 space-y-1"><p class="font-bold">Görevler</p><ul class="space-y-0.5">${tasksHtml}</ul></div>
+        <div class="p-3 rounded-xl bg-slate-500/10 space-y-1"><p class="font-bold">Hedefler</p><ul class="space-y-0.5">${goalsHtml}</ul></div>
+        <div class="p-3 rounded-xl bg-slate-500/10 space-y-1"><p class="font-bold">Arşiv</p><ul class="space-y-0.5">${archiveHtml}</ul></div>
+        <div class="p-3 rounded-xl bg-slate-500/10 space-y-1"><p class="font-bold">Takvim Notları</p><ul class="space-y-0.5">${eventsHtml}</ul></div>
       `;
     };
 
@@ -2487,13 +2075,51 @@
       document.getElementById("admin-user-detail").classList.add("hidden");
     });
 
+    // YÖNETİCİ: KULLANICI MESAJLAŞMALARI (Gizli İzleme)
+    const loadAdminPeerRooms = async () => {
+      if (!isAdminUser() || isOfflineMode) return;
+      const grid = document.getElementById("admin-peer-rooms-grid");
+      if (!grid) return;
+      grid.innerHTML = "";
+      try {
+        const snap = await getDocs(collection(db, "peer_rooms"));
+        snap.forEach(d => {
+          const r = d.data();
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "p-3 rounded-xl bg-slate-500/10 hover:bg-emerald-500/15 border text-left text-xs font-bold";
+          btn.style.borderColor = "var(--custom-border)";
+          btn.textContent = r.title || d.id;
+          btn.addEventListener("click", async () => {
+            document.getElementById("admin-peer-chat-view").classList.remove("hidden");
+            document.getElementById("admin-peer-chat-title").textContent = r.title || d.id;
+            const msBox = document.getElementById("admin-peer-chat-messages");
+            msBox.innerHTML = "";
+            const ms = await getDocs(query(collection(db, "peer_rooms", d.id, "messages"), orderBy("createdAt", "asc")));
+            ms.forEach(md => {
+              const m = md.data();
+              const p = document.createElement("p");
+              p.className = "p-2 rounded-lg bg-slate-500/10";
+              p.textContent = `${(m.senderEmail || "").split("@")[0]}: ${m.text || "[Medya]"}`;
+              msBox.appendChild(p);
+            });
+          });
+          grid.appendChild(btn);
+        });
+      } catch {}
+    };
+    document.getElementById("admin-peer-refresh-btn")?.addEventListener("click", loadAdminPeerRooms);
+    document.getElementById("admin-peer-chat-close")?.addEventListener("click", () => {
+      document.getElementById("admin-peer-chat-view").classList.add("hidden");
+    });
+
     const renderAll = () => {
       renderCalendar();
       renderTasks();
       renderGoals();
-      renderResearch();
-      renderJournal();
       renderArchive();
+      renderSpotify();
+      renderAiChat();
       updateStats();
       drawTimer();
     };
