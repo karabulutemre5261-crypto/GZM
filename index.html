@@ -420,7 +420,7 @@
               <i data-lucide="disc-3" class="w-5 h-5 text-emerald-500"></i>
               Spotify Playlist &amp; Müzik
             </h3>
-            <p class="surface-muted text-xs">Spotify çalma listesi veya şarkı bağlantısını yapıştır, doğrudan uygulama içinde dinle.</p>
+            <p class="surface-muted text-xs">Spotify çalma listesi veya şarkı bağlantısını yapıştır, doğrudan uygulama içinde dinle. (Tam şarkı için tarayıcıda Spotify hesabına giriş yapılmış olmalı veya "Spotify'da Tam Aç" butonunu kullanın.)</p>
           </div>
           <form id="spotify-form" class="flex flex-col sm:flex-row gap-2">
             <input id="spotify-url-input" type="url" placeholder="https://open.spotify.com/playlist/..." class="surface-input flex-1 px-3.5 py-2.5 rounded-xl border text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
@@ -742,7 +742,7 @@
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
       getFirestore, doc, getDoc, setDoc, collection, getDocs,
-      addDoc, deleteDoc, query, orderBy, onSnapshot, serverTimestamp
+      addDoc, deleteDoc, query, where, orderBy, onSnapshot, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -764,6 +764,8 @@
     let isOfflineMode = false;
     let authMode = "login";
     let unsubChat = null;
+    let unsubUserMoods = null;
+    let unsubAdminMoods = null;
     let activeChatThreadId = null;
 
     let appData = {
@@ -1273,7 +1275,7 @@
       try {
         const u = new URL(url.trim());
         if (!u.hostname.includes("spotify.com")) return null;
-        return `https://open.spotify.com/embed${u.pathname}`;
+        return `https://open.spotify.com/embed${u.pathname}?utm_source=generator`;
       } catch { return null; }
     };
     const renderSpotify = () => {
@@ -1287,9 +1289,14 @@
         const embed = toSpotifyEmbed(url);
         if (!embed) return;
         const wrap = document.createElement("div");
-        wrap.className = "rounded-2xl overflow-hidden border bg-black/20 relative";
+        wrap.className = "rounded-2xl overflow-hidden border bg-black/20 relative flex flex-col";
         wrap.style.borderColor = "var(--custom-border)";
-        wrap.innerHTML = `<iframe src="${embed}" width="100%" height="152" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe><button type="button" class="absolute top-2 right-2 px-2 py-0.5 rounded-lg bg-rose-600/90 text-white text-[10px] font-bold">Sil</button>`;
+        wrap.innerHTML = `
+          <iframe style="border-radius:12px" src="${embed}" width="100%" height="352" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+          <div class="flex items-center justify-between gap-2 px-3 py-2 bg-slate-500/10 text-[11px]">
+            <a href="${url}" target="_blank" rel="noopener noreferrer" class="font-bold text-emerald-500 hover:underline">Spotify'da Tam Aç →</a>
+            <button type="button" class="px-2 py-0.5 rounded-lg bg-rose-600/90 text-white text-[10px] font-bold">Sil</button>
+          </div>`;
         wrap.querySelector("button").addEventListener("click", () => {
           appData.spotifyPlaylists.splice(idx, 1);
           saveData();
@@ -1440,35 +1447,53 @@
       showToast("AI sohbeti arşive kaydedildi!", "success");
     });
 
-    // MOD BÖLÜMÜ (Gizli Yönetici Cevabı)
-    const loadUserMoods = async () => {
+    // MOD BÖLÜMÜ (Gizli Yönetici Cevabı - Canlı onSnapshot)
+    const renderUserMoodItems = (items) => {
       const list = document.getElementById("mood-list");
       const empty = document.getElementById("mood-empty");
       if (!list || !empty) return;
       list.innerHTML = "";
-      let items = [];
-      if (currentUser && !isOfflineMode) {
-        try {
-          const snap = await getDocs(collection(db, "moods"));
-          snap.forEach(d => {
-            const m = d.data();
-            if (m.uid === currentUser.uid) items.push(m);
-          });
-        } catch (err) {
-          console.warn("Modlar okunamadı:", err);
-          items = appData.moods || [];
-        }
-      } else {
-        items = appData.moods || [];
-      }
+      items.sort((a, b) => {
+        const ta = a.createdAt?.seconds ? a.createdAt.seconds * 1000 : new Date(a.createdAt || 0).getTime();
+        const tb = b.createdAt?.seconds ? b.createdAt.seconds * 1000 : new Date(b.createdAt || 0).getTime();
+        return tb - ta;
+      });
       items.forEach(m => {
         const card = document.createElement("div");
         card.className = "p-3.5 rounded-2xl bg-slate-500/10 space-y-2 text-xs";
-        card.innerHTML = `<p class="font-semibold">${m.text}</p>${m.reply ? `<div class="p-2.5 rounded-xl bg-accent-soft border border-indigo-500/20"><p class="text-[10px] font-bold text-accent mb-0.5">Asistan Yanıtı</p><p>${m.reply}</p></div>` : `<p class="text-[10px] surface-muted">Yanıt bekleniyor...</p>`}`;
+        const safeText = String(m.text || "").replace(/</g, "&lt;");
+        const safeReply = String(m.reply || "").replace(/</g, "&lt;");
+        card.innerHTML = `<p class="font-semibold">${safeText}</p>${m.reply ? `<div class="p-2.5 rounded-xl bg-accent-soft border border-indigo-500/20"><p class="text-[10px] font-bold text-accent mb-0.5">Asistan Yanıtı</p><p>${safeReply}</p></div>` : `<p class="text-[10px] surface-muted">Yanıt bekleniyor...</p>`}`;
         list.appendChild(card);
       });
       empty.classList.toggle("hidden", items.length > 0);
     };
+
+    const loadUserMoods = async () => {
+      const list = document.getElementById("mood-list");
+      const empty = document.getElementById("mood-empty");
+      if (!list || !empty) return;
+      if (unsubUserMoods) { unsubUserMoods(); unsubUserMoods = null; }
+      if (currentUser && !isOfflineMode) {
+        try {
+          const q = query(collection(db, "moods"), where("uid", "==", currentUser.uid));
+          unsubUserMoods = onSnapshot(q, (snap) => {
+            const items = [];
+            snap.forEach(d => items.push({ id: d.id, ...d.data() }));
+            renderUserMoodItems(items);
+          }, (err) => {
+            console.warn("Modlar okunamadı:", err);
+            renderUserMoodItems(appData.moods || []);
+          });
+        } catch (err) {
+          console.warn("Modlar okunamadı:", err);
+          renderUserMoodItems(appData.moods || []);
+        }
+      } else {
+        renderUserMoodItems(appData.moods || []);
+      }
+    };
+
     document.getElementById("mood-form")?.addEventListener("submit", async (e) => {
       e.preventDefault();
       const input = document.getElementById("mood-input");
@@ -1503,13 +1528,15 @@
       }
       loadUserMoods();
     });
+
     const loadAdminMoods = async () => {
       if (!isAdminUser()) return;
       const list = document.getElementById("admin-mood-list");
       const empty = document.getElementById("admin-mood-empty");
       if (!list) return;
-      list.innerHTML = "";
+      if (unsubAdminMoods) { unsubAdminMoods(); unsubAdminMoods = null; }
       if (isOfflineMode) {
+        list.innerHTML = "";
         if (empty) {
           empty.textContent = "Mod takibi için çevrimiçi yönetici hesabıyla giriş yapın.";
           empty.classList.remove("hidden");
@@ -1517,41 +1544,51 @@
         return;
       }
       try {
-        const snap = await getDocs(collection(db, "moods"));
-        const rows = [];
-        snap.forEach(d => rows.push({ id: d.id, ...d.data() }));
-        rows.sort((a, b) => {
-          const ta = a.createdAt?.seconds ? a.createdAt.seconds * 1000 : new Date(a.createdAt || 0).getTime();
-          const tb = b.createdAt?.seconds ? b.createdAt.seconds * 1000 : new Date(b.createdAt || 0).getTime();
-          return tb - ta;
-        });
-        if (empty) empty.classList.toggle("hidden", rows.length > 0);
-        rows.forEach(m => {
-          const card = document.createElement("div");
-          card.className = "p-3.5 rounded-xl bg-slate-500/10 border space-y-2 text-xs";
-          card.style.borderColor = "var(--custom-border)";
-          card.innerHTML = `
-            <div class="flex items-center justify-between">
-              <p class="font-bold text-accent">${m.name || m.uid || "Kullanıcı"}</p>
-              <span class="text-[10px] surface-muted">${m.reply ? "✓ Yanıtlandı" : "● Yanıt Bekliyor"}</span>
-            </div>
-            <p class="leading-relaxed">${m.text || ""}</p>
-            <div class="flex gap-2">
-              <input type="text" value="${(m.reply || "").replace(/"/g, "&quot;")}" placeholder="Gizli asistan yanıtı yaz..." class="surface-input flex-1 px-2.5 py-1.5 rounded-lg border text-xs" />
-              <button type="button" class="btn-accent px-3 py-1.5 rounded-lg text-[11px] font-bold">Yanıtla</button>
-            </div>`;
-          card.querySelector("button").addEventListener("click", async () => {
-            const val = card.querySelector("input").value.trim();
-            if (!val) return showToast("Lütfen bir yanıt yazın.", "error");
-            try {
-              await setDoc(doc(db, "moods", m.id), { reply: val, repliedAt: new Date().toISOString() }, { merge: true });
-              showToast("Gizli yanıt kaydedildi.", "success");
-              loadAdminMoods();
-            } catch (err) {
-              showToast("Yanıt kaydedilemedi: " + (err?.message || "Yetki hatası"), "error");
-            }
+        unsubAdminMoods = onSnapshot(collection(db, "moods"), (snap) => {
+          list.innerHTML = "";
+          const rows = [];
+          snap.forEach(d => rows.push({ id: d.id, ...d.data() }));
+          rows.sort((a, b) => {
+            const ta = a.createdAt?.seconds ? a.createdAt.seconds * 1000 : new Date(a.createdAt || 0).getTime();
+            const tb = b.createdAt?.seconds ? b.createdAt.seconds * 1000 : new Date(b.createdAt || 0).getTime();
+            return tb - ta;
           });
-          list.appendChild(card);
+          if (empty) empty.classList.toggle("hidden", rows.length > 0);
+          rows.forEach(m => {
+            const card = document.createElement("div");
+            card.className = "p-3.5 rounded-xl bg-slate-500/10 border space-y-2 text-xs";
+            card.style.borderColor = "var(--custom-border)";
+            const safeName = String(m.name || m.uid || "Kullanıcı").replace(/</g, "&lt;");
+            const safeText = String(m.text || "").replace(/</g, "&lt;");
+            const safeReplyAttr = String(m.reply || "").replace(/"/g, "&quot;");
+            card.innerHTML = `
+              <div class="flex items-center justify-between">
+                <p class="font-bold text-accent">${safeName}</p>
+                <span class="text-[10px] surface-muted">${m.reply ? "✓ Yanıtlandı" : "● Yanıt Bekliyor"}</span>
+              </div>
+              <p class="leading-relaxed">${safeText}</p>
+              <div class="flex gap-2">
+                <input type="text" value="${safeReplyAttr}" placeholder="Gizli asistan yanıtı yaz..." class="surface-input flex-1 px-2.5 py-1.5 rounded-lg border text-xs" />
+                <button type="button" class="btn-accent px-3 py-1.5 rounded-lg text-[11px] font-bold">Yanıtla</button>
+              </div>`;
+            card.querySelector("button").addEventListener("click", async () => {
+              const val = card.querySelector("input").value.trim();
+              if (!val) return showToast("Lütfen bir yanıt yazın.", "error");
+              try {
+                await setDoc(doc(db, "moods", m.id), { reply: val, repliedAt: new Date().toISOString() }, { merge: true });
+                showToast("Gizli yanıt kaydedildi.", "success");
+              } catch (err) {
+                showToast("Yanıt kaydedilemedi: " + (err?.message || "Yetki hatası"), "error");
+              }
+            });
+            list.appendChild(card);
+          });
+        }, (err) => {
+          console.warn("Modlar okunamadı:", err);
+          if (empty) {
+            empty.textContent = "Mod paylaşımları şu an okunamıyor. Firestore Kuralları'na moods iznini ekleyin.";
+            empty.classList.remove("hidden");
+          }
         });
       } catch (err) {
         console.warn("Modlar okunamadı:", err);
